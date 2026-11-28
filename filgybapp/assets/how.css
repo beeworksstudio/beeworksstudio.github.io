@@ -1,0 +1,57 @@
+/* "How FilGyb works" animated infographic (28 Nov 2026). Real app pieces; mobile = vertical timeline. */
+.how { position: relative; }
+.how h2 .accent { color: #99acff; }
+.how .lead { margin: 12px 0 0; max-width: 56ch; color: #a9b6c8; }
+.how-flow { list-style: none; margin: 34px 0 0; padding: 0 0 0 34px; position: relative; display: grid; gap: 26px; }
+.how-flow::before { content: ""; position: absolute; inset-inline-start: 12px; top: 8px; bottom: 8px; border-inline-start: 2px dashed #3a4f7a; transform-origin: top; }
+[dir=rtl] .how-flow { padding: 0 34px 0 0; }
+.how-step { position: relative; }
+.how-n { position: absolute; inset-inline-start: -34px; top: -2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: #99acff; color: #081427; font-weight: 800; font-size: 13px; box-shadow: 0 0 0 6px #0b1019; }
+.how-step h3 { margin: 0 0 4px; font-size: 18px; }
+.how-step p { margin: 0 0 12px; color: #a9b6c8; font-size: 14px; line-height: 1.5; }
+.how-piece { border-radius: 18px; overflow: hidden; border: 1px solid #2b3a4c; background: #000; box-shadow: 0 20px 50px #0009; max-width: 420px; }
+.how-piece img { display: block; width: 100%; height: auto; }
+.how-piece.narrow { max-width: 290px; }
+.how-sms { max-width: 420px; background: #e9e9ee; color: #111; border-radius: 18px; padding: 14px 16px; font-size: 14px; line-height: 1.45; box-shadow: 0 20px 50px #0009; text-align: start; }
+.how-sms small { display: block; color: #666; font-size: 11px; margin-bottom: 6px; }
+.how-extra { display: grid; gap: 16px; margin-top: 30px; }
+.how-card { display: flex; flex-direction: column; gap: 14px; border: 1px solid #2b3a4c; border-radius: 22px; padding: 18px; background: #0e1828; }
+.how-card h3 { margin: 0 0 4px; font-size: 18px; } .how-card p { margin: 0; color: #a9b6c8; font-size: 14px; }
+.how-card .how-piece { max-width: none; }
+@media (min-width: 900px) {
+  .how-flow, [dir=rtl] .how-flow { grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 0; }
+  .how-flow::before { inset-inline-start: 8%; inset-inline-end: 8%; top: 13px; bottom: auto; border-inline-start: 0; border-top: 2px dashed #3a4f7a; transform-origin: left; }
+  [dir=rtl] .how-flow::before { transform-origin: right; }
+  .how-step { padding-top: 46px; text-align: center; }
+  .how-n { inset-inline-start: 50%; margin-inline-start: -13px; top: 0; }
+  [dir=rtl] .how-n { margin-inline-start: -13px; }
+  .how-piece, .how-sms { margin-inline: auto; }
+  .how-step:nth-child(odd) .how-piece, .how-step:nth-child(odd) .how-sms { rotate: -1.5deg; }
+  .how-step:nth-child(even) .how-piece { rotate: 1.5deg; }
+  .how-extra { grid-template-columns: 1fr 1fr; gap: 22px; }
+  .how-card { flex-direction: row; align-items: center; }
+  .how-card .how-piece { flex: 0 0 56%; }
+}
+
+/* Motion: line draws, steps land in turn, pieces slide up after their step, SMS arrives with a bounce. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .how-flow::before { transform: scaleY(0); transition: transform 1400ms cubic-bezier(.16, 1, .3, 1) 200ms; }
+  .motion-ready .how-flow.in::before { transform: none; }
+  @media (min-width: 900px) { .motion-ready .how-flow::before { transform: scaleX(0); } .motion-ready .how-flow.in::before { transform: none; } }
+  .motion-ready .how-step { opacity: 0; transform: translateY(24px); transition: opacity 700ms cubic-bezier(.16, 1, .3, 1), transform 800ms cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i, 0) * 260ms + 250ms); }
+  .motion-ready .how-flow.in .how-step { opacity: 1; transform: none; }
+  .motion-ready .how-n { scale: 0; transition: scale 500ms cubic-bezier(.34, 1.56, .64, 1); transition-delay: calc(var(--i, 0) * 260ms + 300ms); }
+  .motion-ready .how-flow.in .how-n { scale: 1; }
+  .motion-ready .how-piece, .motion-ready .how-sms { translate: 0 34px; opacity: 0; transition: translate 900ms cubic-bezier(.16, 1, .3, 1), opacity 700ms; transition-delay: calc(var(--i, 0) * 260ms + 480ms); }
+  .motion-ready .how-flow.in .how-piece, .motion-ready .how-flow.in .how-sms { translate: 0 0; opacity: 1; }
+  .motion-ready .how-flow.in .how-sms { animation: how-buzz 600ms ease-in-out calc(var(--i, 0) * 260ms + 1300ms) 1; }
+  .motion-ready .how-extra .how-card .how-piece { translate: 0 20px; transition: translate 900ms cubic-bezier(.16, 1, .3, 1) 200ms; }
+  .motion-ready .how-extra .how-card.in .how-piece { translate: 0 0; }
+  [data-section-reveals] .is-revealing > .how-flow, [data-section-reveals] .is-revealing > .how-extra { animation: none; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .how-piece, .how-sms { transition: rotate 500ms cubic-bezier(.16, 1, .3, 1), translate 900ms cubic-bezier(.16, 1, .3, 1), opacity 700ms; }
+  .how-step:hover .how-piece, .how-step:hover .how-sms { rotate: 0deg; }
+}
+@keyframes how-buzz { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) rotate(-1deg); } 40% { transform: translateX(4px) rotate(1deg); } 60% { transform: translateX(-2px); } }
