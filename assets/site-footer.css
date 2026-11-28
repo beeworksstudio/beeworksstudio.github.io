@@ -1,0 +1,62 @@
+/* One footer for every BeeWorks and FilGyb page (28 Nov 2026). Self-contained: overrides the older
+   generic `footer {}` rules from studio.css, style.css and product.css. */
+footer.site-footer {
+  display: block; width: auto; max-width: none; margin: 0; padding: 0; border: 0; gap: 0;
+  background: #0b0d12; color: #a7adb8; font: 14px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  text-align: start; position: relative; overflow: hidden;
+}
+[lang=ar] footer.site-footer, footer.site-footer[dir=rtl] { font-family: -apple-system, 'SF Arabic', 'Geeza Pro', Tahoma, Arial, sans-serif; }
+footer.site-footer::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #cc0000aa 30%, #ff4d3daa 70%, transparent);
+}
+footer.site-footer .sf-in { max-width: 1120px; margin: 0 auto; padding: 56px 24px 28px; }
+footer.site-footer a { color: #e9ebef; text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+footer.site-footer a:hover { color: #fff; }
+footer.site-footer a:focus-visible { outline: 2px solid #ff6b5e; outline-offset: 3px; border-radius: 6px; }
+
+footer.site-footer .sf-top { display: flex; flex-direction: column; gap: 22px; padding-bottom: 34px; border-bottom: 1px solid #ffffff14; }
+footer.site-footer .sf-brand { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: #fff; min-height: 0; }
+footer.site-footer .sf-brand img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+footer.site-footer .sf-tag { margin: 6px 0 0; color: #a7adb8; max-width: 34ch; }
+footer.site-footer .sf-hello {
+  align-self: flex-start; gap: 8px; padding: 0 20px; min-height: 46px; border-radius: 999px;
+  background: #fff; color: #0b0d12; font-weight: 700; font-size: 15px;
+}
+footer.site-footer .sf-hello:hover { color: #cc0000; }
+
+footer.site-footer .sf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; padding: 34px 0; margin: 0; }
+footer.site-footer .sf-col h2 { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6f7684; }
+[lang=ar] footer.site-footer .sf-col h2 { letter-spacing: 0; font-size: 13px; }
+footer.site-footer .sf-col ul { list-style: none; margin: 0; padding: 0; }
+footer.site-footer .sf-app { gap: 10px; }
+footer.site-footer .sf-app img { width: 26px; height: 26px; border-radius: 7px; }
+footer.site-footer .sf-social { display: flex; gap: 10px; margin-top: 4px; }
+footer.site-footer .sf-social a { width: 44px; height: 44px; justify-content: center; border: 1px solid #ffffff1f; border-radius: 12px; }
+footer.site-footer .sf-social img { width: 20px; height: 20px; filter: grayscale(1) brightness(2); opacity: .85; }
+footer.site-footer .sf-social a:hover img { filter: none; opacity: 1; }
+
+footer.site-footer .sf-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px;
+  padding-top: 18px; border-top: 1px solid #ffffff14; font-size: 13px; color: #6f7684; }
+footer.site-footer .sf-lang { gap: 6px; padding: 0 14px; min-height: 36px; border: 1px solid #ffffff24; border-radius: 999px; font-size: 13px; }
+
+/* Large faint mark in the corner. */
+footer.site-footer .sf-watermark { position: absolute; inset-inline-end: -60px; bottom: -70px; width: 280px; opacity: .06; pointer-events: none; }
+[dir=rtl] footer.site-footer .sf-watermark, footer.site-footer[dir=rtl] .sf-watermark { transform: scaleX(-1); }
+
+@media (min-width: 860px) {
+  footer.site-footer .sf-in { padding: 72px 32px 30px; }
+  footer.site-footer .sf-top { flex-direction: row; justify-content: space-between; align-items: center; }
+  footer.site-footer .sf-hello { align-self: center; }
+  footer.site-footer .sf-cols { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  footer.site-footer .sf-brand img { transition: transform 500ms cubic-bezier(.16, 1, .3, 1); }
+  footer.site-footer .sf-brand:hover img { transform: rotate(-6deg) scale(1.06); }
+  footer.site-footer .sf-hello, footer.site-footer .sf-social a, footer.site-footer .sf-lang { transition: transform 300ms cubic-bezier(.16, 1, .3, 1), background-color 200ms, color 200ms, border-color 200ms; }
+  footer.site-footer .sf-hello:hover, footer.site-footer .sf-social a:hover { transform: translateY(-2px); }
+  footer.site-footer .sf-col a { transition: color 200ms, transform 300ms cubic-bezier(.16, 1, .3, 1); }
+  footer.site-footer .sf-col a:hover { transform: translateX(3px); }
+  [dir=rtl] footer.site-footer .sf-col a:hover, footer.site-footer[dir=rtl] .sf-col a:hover { transform: translateX(-3px); }
+}

@@ -1,0 +1,127 @@
+/* BeeWorks home renovation (28 Nov 2026). Mobile first. Light page, red brand, one dark product card. */
+.bw { --red: #cc0000; --red2: #ff4d3d; --ink: #111317; --muted: #5d6470; --line: #e6e8ec; --soft: #f5f6f8;
+  --ease-out: cubic-bezier(.16, 1, .3, 1); color: var(--ink); }
+.bw .red { color: var(--red); }
+.bw .bw-eyebrow { display: block; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--muted); margin: 0 0 14px; }
+[lang=ar] .bw .bw-eyebrow { letter-spacing: 0; font-size: 13px; }
+.bw h1 { font-size: clamp(44px, 9vw, 80px); line-height: .98; letter-spacing: -.045em; margin: 0; }
+.bw h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.04; letter-spacing: -.035em; margin: 0; }
+[lang=ar] .bw h1, [lang=ar] .bw h2 { letter-spacing: 0; line-height: 1.3; }
+.bw .bw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px; border-radius: 999px; font-weight: 700; font-size: 15px; text-decoration: none; }
+.bw .bw-btn-dark { background: var(--ink); color: #fff; }
+.bw .bw-btn-ghost { border: 1px solid var(--line); color: var(--ink); background: #fff; }
+.bw .bw-sec { padding: 64px 0; }
+
+/* Hero */
+.bw-hero { display: grid; gap: 10px; align-items: center; padding: 28px 0 56px; text-align: center; }
+.bw-hero .bw-lede { font-size: clamp(17px, 2vw, 20px); color: var(--muted); line-height: 1.55; max-width: 32ch; margin: 18px auto 26px; }
+.bw-hero .bw-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.bw-stage { position: relative; height: 250px; display: grid; place-items: center; isolation: isolate; }
+.bw-stage .bw-glow { position: absolute; width: 270px; height: 270px; border-radius: 50%; background: radial-gradient(closest-side, #ff3b3026, transparent); z-index: -1; }
+.bw-stage .bw-ring { position: absolute; border: 1px solid #cc000024; border-radius: 50%; z-index: -1; }
+.bw-stage .bw-ring.r1 { width: 210px; height: 210px; } .bw-stage .bw-ring.r2 { width: 280px; height: 280px; opacity: .55; }
+.bw-stage img { width: 150px; height: auto; filter: drop-shadow(0 26px 44px #cc000040); }
+@media (min-width: 900px) {
+  .bw-hero { grid-template-columns: 1.1fr .9fr; text-align: start; padding: 64px 0 90px; gap: 30px; }
+  .bw-hero .bw-lede { margin-inline: 0; }
+  .bw-hero .bw-actions { justify-content: flex-start; }
+  .bw-stage { height: 440px; }
+  .bw-stage .bw-glow { width: 440px; height: 440px; }
+  .bw-stage .bw-ring.r1 { width: 340px; height: 340px; } .bw-stage .bw-ring.r2 { width: 430px; height: 430px; }
+  .bw-stage img { width: 250px; }
+}
+@media (max-width: 899px) { .bw-hero .bw-stage { order: -1; } }
+
+/* FilGyb showcase */
+.bw-app { display: grid; border-radius: 32px; overflow: hidden; color: #f5f7fa;
+  background: radial-gradient(ellipse at 80% 40%, #1e3555 0, #0b1019 65%); }
+.bw-app-copy { padding: 32px 24px; }
+.bw-app-id { display: flex; gap: 14px; align-items: center; }
+.bw-app-id img { width: 56px; height: 56px; border-radius: 14px; }
+.bw-app-id strong { font-size: 20px; } .bw-app-id small { display: block; color: #a9b6c8; font-size: 13px; }
+.bw-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; border: 1px solid #2b3a4c; border-radius: 999px; padding: 6px 12px; color: #dfe6f1; margin: 22px 0 18px; background: #0e1828; }
+.bw-status i { width: 7px; height: 7px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 0 #7ee2a866; }
+.bw-app h3 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.06; letter-spacing: -.03em; margin: 0; }
+[lang=ar] .bw-app h3 { letter-spacing: 0; line-height: 1.35; }
+.bw-app h3 em { font-style: normal; color: #99acff; }
+.bw-app p { color: #a9b6c8; line-height: 1.6; margin: 16px 0 20px; max-width: 42ch; }
+.bw-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 26px; }
+.bw-chips li { font-size: 12px; border: 1px solid #2b3a4c; border-radius: 999px; padding: 6px 11px; color: #cfd8e6; }
+.bw-app .bw-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.bw-app .bw-btn-light { background: #99acff; color: #081427; }
+.bw-app .bw-link { color: #f5f7fa; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #ffffff55; min-height: 44px; display: inline-flex; align-items: center; }
+.bw-shots { position: relative; height: 340px; overflow: hidden; }
+.bw-shots img { position: absolute; width: 230px; height: auto; filter: drop-shadow(0 30px 60px #000a); }
+.bw-shots .s1 { inset-inline-start: 50%; margin-inline-start: -115px; top: 6px; z-index: 2; }
+.bw-shots .s2 { display: none; }
+@media (min-width: 900px) {
+  .bw-app { grid-template-columns: 1fr 1fr; min-height: 540px; }
+  .bw-app-copy { padding: 54px 50px; align-self: center; }
+  .bw-shots { height: auto; }
+  .bw-shots img { width: 260px; }
+  .bw-shots .s1 { inset-inline-start: 24px; margin: 0; top: 64px; }
+  .bw-shots .s2 { display: block; inset-inline-start: 230px; top: 130px; width: 230px; opacity: .95; }
+}
+.bw-next { margin-top: 16px; border: 1px dashed #cfd4dc; border-radius: 24px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; color: var(--muted); }
+.bw-next b { color: var(--ink); }
+.bw-next a { color: var(--ink); font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Promises */
+.bw-vals { display: grid; gap: 14px; margin-top: 28px; list-style: none; padding: 0; }
+.bw-val { border: 1px solid var(--line); border-radius: 24px; padding: 26px; background: var(--soft); }
+.bw-val .bw-ic { width: 42px; height: 42px; border-radius: 12px; background: #fff; display: grid; place-items: center; border: 1px solid var(--line); color: var(--red); font-weight: 800; margin-bottom: 18px; font-size: 14px; }
+.bw-val h3 { margin: 0 0 8px; font-size: 20px; } .bw-val p { margin: 0; color: var(--muted); line-height: 1.55; font-size: 15px; }
+@media (min-width: 900px) { .bw-vals { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+
+/* Studio */
+.bw-studio { display: grid; gap: 22px; align-items: center; }
+.bw-studio p { color: var(--muted); font-size: 18px; line-height: 1.65; margin: 0; }
+.bw-sig { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-weight: 700; }
+.bw-sig img { width: 30px; height: 30px; }
+@media (min-width: 900px) { .bw-studio { grid-template-columns: 1fr 1fr; gap: 40px; } }
+
+/* Contact band */
+.bw-band { position: relative; overflow: hidden; border-radius: 32px; padding: 40px 26px; color: #fff;
+  background: linear-gradient(120deg, #cc0000, #e2231a 55%, #ff4d3d); display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+.bw-band h2 { color: #fff; } .bw-band p { color: #ffe3e0; margin: 12px 0 0; }
+.bw-band .bw-btn { background: #fff; color: #cc0000; position: relative; z-index: 1; }
+.bw-band .bw-wm { position: absolute; inset-inline-end: -40px; bottom: -60px; width: 220px; opacity: .1; filter: brightness(0) invert(1); transform: rotate(-10deg); pointer-events: none; }
+@media (min-width: 900px) { .bw-band { flex-direction: row; justify-content: space-between; align-items: center; padding: 58px 50px; } }
+.bw-band-sec { padding-bottom: 80px; }
+
+/* ---------- Motion (off with reduced motion; never hides content without JS) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready .bw-hero-copy > * { opacity: 0; transform: translateY(14px); animation: bw-rise 760ms var(--ease-out) forwards; }
+  .motion-ready .bw-hero-copy > :nth-child(1) { animation-delay: 80ms; }
+  .motion-ready .bw-hero-copy > :nth-child(2) { animation-delay: 160ms; }
+  .motion-ready .bw-hero-copy > :nth-child(3) { animation-delay: 260ms; }
+  .motion-ready .bw-hero-copy > :nth-child(4) { animation-delay: 360ms; }
+  /* The mark opens from the corner its cuts start in, like a book fanning open, then floats. */
+  .motion-ready .bw-stage img { animation: bw-fan 1300ms var(--ease-out) 200ms both, bw-float 7s ease-in-out 1.6s infinite; }
+  [dir=rtl] .motion-ready .bw-stage img, .motion-ready [dir=rtl] .bw-stage img { animation-name: bw-fan, bw-float; }
+  .motion-ready .bw-stage .bw-ring { animation: bw-ring-in 1200ms var(--ease-out) both, bw-breathe 7s ease-in-out 1.6s infinite; }
+  .motion-ready .bw-stage .bw-ring.r1 { animation-delay: 500ms, 1.6s; } .motion-ready .bw-stage .bw-ring.r2 { animation-delay: 650ms, 2.2s; }
+  .bw-status i { animation: bw-ping 2.4s ease-out infinite; }
+  .motion-ready [data-reveal] { opacity: 0; transform: translateY(26px); }
+  .motion-ready [data-reveal].in { opacity: 1; transform: none; transition: opacity 760ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+  .motion-ready .bw-shots img { transform: translateY(50px); opacity: 0; transition: transform 1100ms var(--ease-out), opacity 800ms var(--ease-out); }
+  .motion-ready .bw-app.in .bw-shots img { transform: none; opacity: 1; }
+  .motion-ready .bw-app.in .bw-shots .s1 { transition-delay: 220ms; } .motion-ready .bw-app.in .bw-shots .s2 { transition-delay: 380ms; }
+  .motion-ready .bw-app.in .bw-shots .s1 { animation: bw-float 8s ease-in-out 1.8s infinite; }
+  [data-section-reveals] .is-revealing > [data-reveal], [data-section-reveals] .is-revealing > [data-stagger] { animation: none; }
+  .bw .bw-btn { transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bw .bw-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #0000001f; }
+  .bw-val { transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out), border-color 300ms; }
+  .bw-val:hover { transform: translateY(-4px); box-shadow: 0 20px 44px #0000000f; border-color: #d9dce2; }
+  .bw-app .bw-shots img { transition: transform 600ms var(--ease-out), opacity 800ms; }
+  .bw-app.in:hover .bw-shots .s2 { transform: translateY(-10px) rotate(2deg); }
+  .bw-stage img:hover { transform: scale(1.04) rotate(-3deg); transition: transform 500ms var(--ease-out); }
+}
+@keyframes bw-rise { to { opacity: 1; transform: none; } }
+@keyframes bw-fan { from { opacity: 0; clip-path: circle(0% at 12% 72%); transform: scale(.92) rotate(-6deg); } to { opacity: 1; clip-path: circle(150% at 12% 72%); transform: none; } }
+@keyframes bw-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes bw-ring-in { from { opacity: 0; transform: scale(.7); } }
+@keyframes bw-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.04; } }
+@keyframes bw-ping { 0% { box-shadow: 0 0 0 0 #7ee2a866; } 70%, 100% { box-shadow: 0 0 0 9px #7ee2a800; } }

@@ -14,3 +14,6 @@ a:focus-visible,button:focus-visible{outline:3px solid #277cce;outline-offset:5p
 @media(prefers-color-scheme:dark){:root{background:#080d16;color:#f5f7fa}#description,.hint{color:#afbed1}.primary{background:#83e1ac;color:#092c1a}a{color:#b8d9ff}.toolbar span{background:#20354d}.symbol{background:#163b33;color:#90e8c8}}
 
 .primary:hover{background:#105d39;color:#fff}.primary:active{transform:translateY(1px)}
+
+/* Shared site footer spans the full screen on this centred page. */
+body>footer.site-footer{justify-self:stretch;align-self:end;margin:40px -24px -24px}
