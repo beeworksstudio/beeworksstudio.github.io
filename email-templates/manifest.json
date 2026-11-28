@@ -1,0 +1,37 @@
+[
+  {
+    "type": "confirmation",
+    "subject": "Confirm your FilGyb email | تأكيد بريدك في FilGyb",
+    "html": "confirmation.html",
+    "text": "confirmation.txt"
+  },
+  {
+    "type": "recovery",
+    "subject": "Reset your FilGyb password | إعادة تعيين كلمة المرور",
+    "html": "recovery.html",
+    "text": "recovery.txt"
+  },
+  {
+    "type": "email-change",
+    "subject": "Confirm your new FilGyb email | تأكيد بريدك الجديد",
+    "html": "email-change.html",
+    "text": "email-change.txt"
+  },
+  {
+    "type": "magic-link",
+    "subject": "Sign in to FilGyb | تسجيل الدخول إلى FilGyb",
+    "html": "magic-link.html",
+    "text": "magic-link.txt"
+  },
+  {
+    "type": "invite",
+    "subject": "Your invitation to FilGyb | دعوتك إلى FilGyb",
+    "html": "invite.html",
+    "text": "invite.txt"
+  },
+  {
+    "type": "reauthentication",
+    "subject": "Your FilGyb code | رمز FilGyb",
+    "html": "reauthentication.html"
+  }
+]
