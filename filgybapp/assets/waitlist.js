@@ -4,7 +4,7 @@
 // 2) Until then, the visitor gets a clear panel with a ready email to hello@ and a copyable address,
 //    so the button never "does nothing".
 // Also opens the waitlist pop-up once per visit (not for people who already joined).
-const WAITLIST_URL = '';
+const WAITLIST_URL = 'https://script.google.com/macros/s/AKfycbwR8-JiI2u5WfIdG-1fW6y0t3-ET_gspsZ3LecPFbLMQoLcx2C32qvlPX0IG4M5BwYP4A/exec';
 
 document.addEventListener('DOMContentLoaded', () => {
   const ar = document.documentElement.lang === 'ar';

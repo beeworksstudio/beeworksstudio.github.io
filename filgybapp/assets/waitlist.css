@@ -255,3 +255,12 @@ body dialog .waitlist-pop-later { margin-top: 12px; min-height: 40px; padding: 0
 body dialog .waitlist-pop-later { background: none !important; color: #a9b6c8 !important; text-shadow: none !important; }
 body dialog .waitlist-pop-x { background: #ffffff14 !important; color: #cfd8e6 !important; text-shadow: none !important; }
 body div .waitlist-hello button { background: #ffffff1a !important; color: #dfe6f1 !important; text-shadow: none !important; }
+/* ✕ centred exactly; live pulse on the "limited" dot (29 Nov). */
+body dialog .waitlist-pop-x { display: grid !important; place-items: center !important; padding: 0 !important; gap: 0 !important; line-height: 1 !important; font-size: 16px !important; min-height: 40px !important; width: 40px !important; height: 40px !important; border-radius: 50% !important; }
+.waitlist-pop-badge i { position: relative; box-shadow: 0 0 0 0 #7ee2a880; }
+@media (prefers-reduced-motion: no-preference) {
+  .waitlist-pop-badge i { animation: wl-live 1.8s ease-out infinite; }
+  .waitlist-pop-badge i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #7ee2a8; animation: wl-blink 1.8s ease-in-out infinite; }
+}
+@keyframes wl-live { 0% { box-shadow: 0 0 0 0 #7ee2a899; } 70%, 100% { box-shadow: 0 0 0 8px #7ee2a800; } }
+@keyframes wl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
