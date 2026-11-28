@@ -1,0 +1,83 @@
+/* FilGyb page motion (28 Nov 2026). Calm, premium, and fully off when the visitor prefers reduced motion.
+   Content is never hidden unless motion.js has run (html.motion-ready). */
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-soft: cubic-bezier(.22, .7, .3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero: one calm entrance sequence on load. */
+  .motion-ready .launch-copy > * { opacity: 0; transform: translateY(14px); animation: fg-rise 760ms var(--ease-out) forwards; }
+  .motion-ready .launch-copy > :nth-child(1) { animation-delay: 60ms; }
+  .motion-ready .launch-copy > :nth-child(2) { animation-delay: 140ms; }
+  .motion-ready .launch-copy > :nth-child(3) { animation-delay: 240ms; }
+  .motion-ready .launch-copy > :nth-child(4) { animation-delay: 330ms; }
+  .motion-ready .launch-copy > :nth-child(5) { animation-delay: 400ms; }
+  .motion-ready .launch-copy > :nth-child(n+6) { animation-delay: 460ms; }
+  .motion-ready .launch-copy .trust-line li { opacity: 0; transform: translateY(8px) scale(.96); animation: fg-pop 520ms var(--ease-out) forwards; animation-delay: calc(560ms + var(--i, 0) * 70ms); }
+
+  /* Hero phone: rises in, then floats very gently. Replaces the old quick settle. */
+  .motion-ready .launch-teaser .hero-device { animation: fg-phone-in 1100ms var(--ease-out) 380ms both, fg-float 7s ease-in-out 1.6s infinite; }
+  .launch-teaser .hero-device-wrap { position: relative; isolation: isolate; }
+  .launch-teaser .hero-device-wrap::before {
+    content: ""; position: absolute; inset: 8% 20% 30%; z-index: -1; border-radius: 50%;
+    background: radial-gradient(closest-side, #6f86ff40, transparent); filter: blur(10px);
+    animation: fg-glow 7s ease-in-out 1.6s infinite;
+  }
+
+  /* Waitlist buttons: a slow light sweep, a few times a minute. */
+  .waitlist-form button { position: relative; overflow: hidden; }
+  .waitlist-form button::after {
+    content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 35%, #ffffff8c 50%, transparent 65%);
+    animation: fg-sheen 6s var(--ease-soft) 2.4s infinite;
+  }
+  .waitlist-form:focus-within { box-shadow: 0 0 0 4px #99acff26; transition: box-shadow 240ms var(--ease-soft); }
+
+  /* Scroll reveals: items marked data-reveal rise in, staggered by --i. */
+  .motion-ready [data-reveal] { opacity: 0; transform: translateY(26px); }
+  .motion-ready [data-reveal].in { opacity: 1; transform: none; transition: opacity 760ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms); }
+  /* The page's section reveal already animates direct children; let the staggered groups lead instead. */
+  [data-section-reveals] .is-revealing > [data-stagger],
+  [data-section-reveals] .is-revealing > .shape-bar,
+  [data-section-reveals] .is-revealing > .founding-card { animation: none; }
+
+  /* Bento: the screenshot follows its card up a beat later. */
+  .motion-ready .bento-card .bento-shot img { transform: translateY(40px); transition: transform 1100ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms + 160ms); }
+  .motion-ready .bento-card.in .bento-shot img { transform: none; }
+
+  /* Steps: connectors draw across after each step lands. */
+  @media (min-width: 900px) {
+    .motion-ready .step:not(:last-child)::after { transform: scaleX(0); transition: transform 700ms var(--ease-out); transition-delay: calc(var(--i, 0) * 90ms + 420ms); }
+    .motion-ready .step.in:not(:last-child)::after { transform: scaleX(1); }
+  }
+
+  /* Founding: icon floats with a breathing glow; chips pop in. */
+  .founding-icon { animation: fg-float 6s ease-in-out infinite, fg-icon-glow 6s ease-in-out infinite; }
+  .motion-ready .founding-chips li { opacity: 0; transform: translateY(8px) scale(.96); }
+  .motion-ready .founding-card.in .founding-chips li { animation: fg-pop 520ms var(--ease-out) forwards; animation-delay: calc(320ms + var(--i, 0) * 80ms); }
+
+  /* FAQ: soft answer arrival (kept from the site) plus a smooth marker turn. */
+  .faq summary { transition: color 200ms var(--ease-soft); }
+}
+
+/* Hover only on devices that really hover, so taps on iPhone never stick. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .bento-card { transition: transform 420ms var(--ease-out), border-color 300ms var(--ease-soft), box-shadow 420ms var(--ease-out); }
+  .bento-card:hover { transform: translateY(-4px); border-color: #3e5577; box-shadow: 0 24px 60px #0007; }
+  .bento-card .bento-shot img { transition: transform 600ms var(--ease-out); }
+  .bento-card.in:hover .bento-shot img { transform: translateY(-10px); }
+  .step { transition: transform 360ms var(--ease-out), border-color 300ms var(--ease-soft); }
+  .step:hover { transform: translateY(-3px); border-color: #3e5577; }
+  .gallery .shot img { transition: transform 500ms var(--ease-out); }
+  .gallery .shot:hover img { transform: translateY(-8px); }
+  .faq summary:hover { color: #99acff; }
+}
+
+@keyframes fg-rise { to { opacity: 1; transform: none; } }
+@keyframes fg-pop { to { opacity: 1; transform: none; } }
+@keyframes fg-phone-in { from { opacity: 0; transform: translateY(60px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fg-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes fg-glow { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes fg-icon-glow { 0%, 100% { box-shadow: 0 14px 44px #6b7cff40; } 50% { box-shadow: 0 18px 56px #8a7cff70; } }
+@keyframes fg-sheen { 0% { transform: translateX(-120%); } 22%, 100% { transform: translateX(120%); } }
