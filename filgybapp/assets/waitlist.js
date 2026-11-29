@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mailTitle: 'خطوة أخيرة', mailText: 'اضغط الزر لإرسال طلب الانضمام من بريدك. إذا ما انفتح شيء، راسلنا على:',
     mailBtn: 'أرسل طلب الانضمام', copy: 'نسخ', copied: 'تم النسخ',
     subject: 'قائمة انتظار FilGyb', body: (e) => `أبغى أنضم لقائمة انتظار FilGyb وعرض الأعضاء المؤسسين.\nبريدي: ${e}`,
-    popTitle: 'كن من أول 500.', popAccent: 'السنة الأولى بـ 99 ريال.', popText: 'انضم لقائمة انتظار FilGyb. رسالة وحدة يوم الإطلاق، ومعها كودك.',
+    popTitle: 'كن من أول 500.', popAccent: 'السنة الأولى بـ <b class="price-new">99 ريال</b>.', popWas: 'بدل <s class="price-old">179.99 ريال</s>', popText: 'انضم لقائمة انتظار FilGyb. رسالة وحدة يوم الإطلاق، ومعها كودك.',
     popBadge: 'أماكن المؤسسين محدودة', join: 'انضم لقائمة الانتظار', later: 'ليس الآن', close: 'إغلاق', label: 'البريد الإلكتروني', ph: 'بريدك الإلكتروني'
   } : {
     bad: 'Enter a valid email address.', sending: 'Sending…',
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mailTitle: 'One last step', mailText: 'Tap below to send your request from your email. If nothing opens, write to us at:',
     mailBtn: 'Send my request', copy: 'Copy', copied: 'Copied',
     subject: 'FilGyb waitlist', body: (e) => `Please add me to the FilGyb waitlist and the founding-member offer.\nMy email: ${e}`,
-    popTitle: 'Be one of the first 500.', popAccent: 'Year one for SAR 99.', popText: 'Join the FilGyb waitlist. One email at launch, with your founding-member code.',
+    popTitle: 'Be one of the first 500.', popAccent: 'Year one for <b class="price-new">SAR 99</b>.', popWas: 'Instead of <s class="price-old">SAR 179.99</s>', popText: 'Join the FilGyb waitlist. One email at launch, with your founding-member code.',
     popBadge: 'Founding spots are limited', join: 'Join the waitlist', later: 'Not now', close: 'Close', label: 'Email address', ph: 'Your email'
   };
   const JOINED = 'fg-waitlist-joined', SEEN = 'fg-waitlist-popup-seen';
@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
   dlg.setAttribute('aria-labelledby', 'waitlist-pop-title');
   dlg.innerHTML = `<button type="button" class="waitlist-pop-x" aria-label="${T.close}">✕</button>`
     + `<img src="/filgybapp/assets/filgyb-icon-256.png" width="76" height="76" alt="">`
-    + `<h2 id="waitlist-pop-title">${T.popTitle}<br><span>${T.popAccent}</span></h2><p>${T.popText}</p>`
+    + `<h2 id="waitlist-pop-title">${T.popTitle}<br><span>${T.popAccent}</span></h2><p class="waitlist-pop-was">${T.popWas}</p><p>${T.popText}</p>`
     + `<span class="waitlist-pop-badge"><i></i>${T.popBadge}</span>`
     + `<form class="waitlist-form" data-source="popup" novalidate><label class="sr-only" for="waitlist-pop-email">${T.label}</label>`
     + `<input id="waitlist-pop-email" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="${T.ph}"><button type="submit">${T.join}</button></form>`

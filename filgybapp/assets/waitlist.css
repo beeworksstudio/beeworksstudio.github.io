@@ -264,3 +264,9 @@ body dialog .waitlist-pop-x { display: grid !important; place-items: center !imp
 }
 @keyframes wl-live { 0% { box-shadow: 0 0 0 0 #7ee2a899; } 70%, 100% { box-shadow: 0 0 0 8px #7ee2a800; } }
 @keyframes wl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* Prices: new in green, old in red with a line through (29 Nov). */
+.price-new { color: #4ade80 !important; font-weight: 800; }
+.price-old { color: #ff6b6b; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #ff6b6bcc; }
+.founding-was { margin: 8px 0 0; font-size: 16px; color: #a9b6c8; }
+.waitlist-pop-was { margin: -2px 0 10px !important; font-size: 14px !important; }
