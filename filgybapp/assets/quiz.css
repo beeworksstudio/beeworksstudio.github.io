@@ -57,3 +57,10 @@ body .quiz .quiz-again { background: none !important; border: 0 !important; colo
 @keyframes quiz-bob { 50% { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .quiz *, .quiz-intro, .quiz-q, .quiz-result { animation: none !important; transition: none !important; } }
 @media (max-width: 480px) { .quiz-r-grid, .quiz-actions { grid-template-columns: 1fr; } }
+
+/* "All of the above" option and animated sticker (1 Dec 2026) */
+body .quiz .quiz-opt.quiz-opt-all { border: 1.5px dashed #7c6fd6 !important; background: #120f24 !important; }
+body .quiz .quiz-opt.quiz-opt-all .quiz-opt-k { background: #2a1f4d; color: #c4b5fd; }
+.quiz-r-emoji img { width: 120px; height: 120px; display: inline-block; vertical-align: middle; }
+.quiz-credit { color: #5d6878; font-size: 11px; margin: 10px 0 0; }
+.quiz-credit a { color: inherit; }

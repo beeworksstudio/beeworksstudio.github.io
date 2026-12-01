@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ostrich: { emoji: '🙈', c: ['#60a5fa', '#1e2a78'],
       en: ['The Ostrich', 'Doesn’t open the bank app after the 15th.', 'Staying calm', 'Surprises on the statement', 'FilGyb makes checking your money calm and clear: one look, no stress.'],
       ar: ['النعامة', 'ما يفتح تطبيق البنك بعد يوم 15.', 'الهدوء', 'مفاجآت كشف الحساب', 'FilGyb يخلّي متابعة فلوسك هادية وواضحة: نظرة وحدة، بدون توتر.'] },
+    mix: { emoji: '🤯', c: ['#a78bfa', '#4c1d95'],
+      en: ['The Money Mix', 'A bit of every type… depending on the day.', 'Flexibility', 'No clear plan', 'FilGyb puts spending, payments, budgets and wealth in one place, so whichever type you are today, you see the whole picture.'],
+      ar: ['المزيج المالي', 'شوية من كل نوع… حسب اليوم.', 'المرونة', 'ما فيه خطة واضحة', 'FilGyb يجمع المصاريف والدفعات والميزانيات والثروة في مكان واحد، فأيًا كان نوعك اليوم، تشوف الصورة كاملة.'] },
     dreamer: { emoji: '🚀', c: ['#fb923c', '#be185d'],
       en: ['The Big Dreamer', 'Big plans. Flexible budget.', 'Vision', 'Plans without numbers', 'Plan payments ahead in FilGyb and see how close you are to the big goal.'],
       ar: ['الحالم الكبير', 'خطط كبيرة، وميزانية مرنة.', 'الرؤية', 'خطط بدون أرقام', 'خطّط دفعاتك مقدمًا في FilGyb وشوف كم باقي لك على هدفك الكبير.'] },
@@ -52,6 +55,10 @@ document.addEventListener('DOMContentLoaded', () => {
     shareText: (n) => `I’m “${n}” on the FilGyb money-type quiz 😄 What’s yours?`, friend: (n) => `Your friend got “${n}”. What about you?`,
   };
   const L = (t) => TYPES[t][ar ? 'ar' : 'en'];
+  // Animated stickers on the result (Google Noto Emoji Animation, CC BY 4.0). The Story card keeps plain emoji.
+  const ANIM = { weekend: '1f4b8', saver: '1f422', boss: '1f4ca', generous: '1f381', ostrich: '1f648', dreamer: '1f680', mix: '1f92f' };
+  const ALL = ar ? 'كل اللي فوق 😅' : 'All of the above 😅';
+  const ALL_TYPE = 'all';
   const $ = (s) => root.querySelector(s);
   const screens = { intro: $('.quiz-intro'), q: $('.quiz-q'), result: $('.quiz-result') };
   const show = (k) => { Object.entries(screens).forEach(([n, el]) => { el.hidden = n !== k; }); root.dataset.step = k; window.scrollTo({ top: root.offsetTop - 20, behavior: 'smooth' }); };
@@ -59,19 +66,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const friendType = new URLSearchParams(location.search).get('t');
   if (TYPES[friendType]) { const f = $('.quiz-friend'); f.textContent = `${TYPES[friendType].emoji} ${T.friend(L(friendType)[0])}`; f.hidden = false; }
 
-  let i = 0, score = {}, picks = [];
+  let i = 0, score = {}, picks = [], allCount = 0;
+  // One answer = 1 point to its type. "All of the above" = a small nudge (0.25) to each of the question's four types,
+  // so it can only break ties; three or more of them make you "The Money Mix".
+  function tally(type, types) {
+    if (type === ALL_TYPE) { allCount += 1; types.forEach((t) => { score[t] = (score[t] || 0) + 0.25; }); }
+    else { score[type] = (score[type] || 0) + 1; picks.push(type); }
+  }
+  function resultType() {
+    if (allCount >= 3) return 'mix';
+    const max = Math.max(...Object.values(score));
+    // Ties go to the type answered most recently; a type with a direct answer always outranks nudges.
+    return [...picks].reverse().find((t) => score[t] === max) || picks[picks.length - 1] || 'mix';
+  }
+  if (/[?&]quiztest\b/.test(location.search)) window.FG_QUIZ_TEST = { tally: (t, ts) => tally(t, ts), result: () => resultType(), reset: () => { score = {}; picks = []; allCount = 0; } };
   function ask() {
     const [q, opts] = Q[i];
     $('.quiz-of').textContent = T.of(i + 1, Q.length);
     $('.quiz-bar i').style.width = `${(i / Q.length) * 100}%`;
     $('.quiz-q h2').textContent = q;
     const box = $('.quiz-opts'); box.innerHTML = '';
-    opts.forEach(([label, type], k) => {
+    [...opts, [ALL, ALL_TYPE]].forEach(([label, type], k) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'quiz-opt'; b.style.animationDelay = `${k * 60}ms`;
-      b.innerHTML = `<span class="quiz-opt-k" aria-hidden="true">${'ABCD'[k]}</span><span>${label}</span>`;
+      b.type = 'button'; b.className = type === ALL_TYPE ? 'quiz-opt quiz-opt-all' : 'quiz-opt'; b.style.animationDelay = `${k * 60}ms`;
+      b.innerHTML = `<span class="quiz-opt-k" aria-hidden="true">${'ABCDE'[k]}</span><span>${label}</span>`;
       b.addEventListener('click', () => {
-        score[type] = (score[type] || 0) + 1; picks.push(type); b.classList.add('picked');
+        tally(type, opts.map((o) => o[1])); b.classList.add('picked');
         box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         setTimeout(() => { i += 1; i < Q.length ? ask() : finish(); }, 260);
       });
@@ -79,17 +99,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     box.querySelector('button').focus({ preventScroll: true });
   }
-  $('.quiz-start').addEventListener('click', () => { i = 0; score = {}; picks = []; track('quiz_start'); show('q'); ask(); });
-  $('.quiz-again').addEventListener('click', () => { i = 0; score = {}; picks = []; show('q'); ask(); });
+  $('.quiz-start').addEventListener('click', () => { i = 0; score = {}; picks = []; allCount = 0; track('quiz_start'); show('q'); ask(); });
+  $('.quiz-again').addEventListener('click', () => { i = 0; score = {}; picks = []; allCount = 0; show('q'); ask(); });
 
   let blob = null, current = null;
   async function finish() {
     $('.quiz-bar i').style.width = '100%';
     // Highest score wins; ties go to the type picked last (the most recent feeling).
-    const max = Math.max(...Object.values(score));
-    current = [...picks].reverse().find((t) => score[t] === max);
+    current = resultType();
     const [name, tag, power, watch, tip] = L(current);
-    $('.quiz-r-emoji').textContent = TYPES[current].emoji;
+    const em = $('.quiz-r-emoji'); em.textContent = TYPES[current].emoji;
+    const gif = new Image(); gif.alt = ''; gif.width = 120; gif.height = 120; gif.decoding = 'async';
+    gif.src = `https://fonts.gstatic.com/s/e/notoemoji/latest/${ANIM[current]}/512.webp`;
+    const shownType = current;
+    gif.onload = () => { if (current === shownType && em.isConnected) { em.textContent = ''; em.appendChild(gif); } };
     $('.quiz-r-name').textContent = name;
     $('.quiz-r-tag').textContent = tag;
     $('.quiz-r-power').textContent = power;
@@ -97,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('.quiz-r-tip').textContent = tip;
     root.style.setProperty('--q1', TYPES[current].c[0]); root.style.setProperty('--q2', TYPES[current].c[1]);
     show('result');
-    track('quiz_complete', { type: current });
+    track('quiz_complete', { type: current, all_of_above: allCount });
     blob = await card(current);
     if (blob) { const img = $('.quiz-card'); img.src = URL.createObjectURL(blob); img.alt = `${T.my}: ${name}`; img.hidden = false; }
   }
