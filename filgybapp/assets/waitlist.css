@@ -270,3 +270,11 @@ body dialog .waitlist-pop-x { display: grid !important; place-items: center !imp
 .price-old { color: #ff6b6b; text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: #ff6b6bcc; }
 .founding-was { margin: 8px 0 0; font-size: 16px; color: #a9b6c8; }
 .waitlist-pop-was { margin: -2px 0 10px !important; font-size: 14px !important; }
+
+/* Region switcher under the hero offer (1 Dec). */
+.fg-region { display: grid; gap: 4px; justify-items: center; margin: 8px auto 0; font-size: 13px; color: #a9b6c8; }
+.fg-region label { display: inline-flex; align-items: center; gap: 6px; }
+.fg-region select { font: inherit; color: #f5f7fa; background: #0e1828; border: 1px solid #2b3a4c; border-radius: 999px; padding: 6px 28px 6px 12px; min-height: 36px; }
+[dir=rtl] .fg-region select { padding: 6px 12px 6px 28px; }
+.fg-price-note { font-size: 12px; color: #7d8899; }
+.f500-per { color: #a9b6c8; font-size: 14px; }

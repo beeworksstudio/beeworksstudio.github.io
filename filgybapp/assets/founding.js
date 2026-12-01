@@ -3,9 +3,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid = document.querySelector('.f500-grid');
   const num = document.querySelector('.f500-count b');
   if (!grid || !num) return;
-  const target = 500;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const run = () => {
+    const target = Number(num.dataset.target || 500);
     if (reduce) { num.textContent = target; return; }
     const t0 = performance.now(), dur = 2200;
     const tick = (t) => {

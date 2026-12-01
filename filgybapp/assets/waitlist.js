@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     popTitle: 'Be one of the first 500.', popAccent: 'Year one for <b class="price-new">SAR 99</b>.', popWas: 'Instead of <s class="price-old">SAR 179.99</s>', popText: 'Join the FilGyb waitlist. One email at launch, with your founding-member code.',
     popBadge: 'Founding spots are limited', join: 'Join the waitlist', later: 'Not now', close: 'Close', label: 'Email address', ph: 'Your email'
   };
+  if (window.FG_POP) Object.assign(T, window.FG_POP); // regional wording and prices
   const JOINED = 'fg-waitlist-joined', SEEN = 'fg-waitlist-popup-seen';
   const store = (s, k, v) => { try { v === undefined ? 0 : s.setItem(k, v); return s.getItem(k); } catch { return null; } };
   const hello = 'hello@beeworksapps.com';
