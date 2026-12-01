@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const ar = document.documentElement.lang === 'ar';
   const T = ar ? {
     bad: 'اكتب بريدًا إلكترونيًا صحيحًا.', sending: 'جارٍ الإرسال…',
-    doneTitle: 'أنت في القائمة 🎉', doneText: 'نرسل لك رسالة وحدة يوم الإطلاق، ومعها كود المؤسسين إذا كنت من أول 500.',
+    doneTitle: 'أنت في القائمة 🎉', igLine: 'وشيء أخير — تابع FilGyb وهو يُبنى وشوف لمحات قبل الإطلاق.', igBtn: 'تابع @filgyb على إنستغرام', doneText: 'نرسل لك رسالة وحدة يوم الإطلاق، ومعها كود المؤسسين إذا كنت من أول 500.',
     mailTitle: 'خطوة أخيرة', mailText: 'اضغط الزر لإرسال طلب الانضمام من بريدك. إذا ما انفتح شيء، راسلنا على:',
     mailBtn: 'أرسل طلب الانضمام', copy: 'نسخ', copied: 'تم النسخ',
     subject: 'قائمة انتظار FilGyb', body: (e) => `أبغى أنضم لقائمة انتظار FilGyb وعرض الأعضاء المؤسسين.\nبريدي: ${e}`,
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     popBadge: 'أماكن المؤسسين محدودة', join: 'انضم لقائمة الانتظار', later: 'ليس الآن', close: 'إغلاق', label: 'البريد الإلكتروني', ph: 'بريدك الإلكتروني'
   } : {
     bad: 'Enter a valid email address.', sending: 'Sending…',
-    doneTitle: 'You’re on the list 🎉', doneText: 'We’ll email you once on launch day — with your founding code if you’re in the first 500.',
+    doneTitle: 'You’re on the list 🎉', igLine: 'One more thing — watch FilGyb being built and get early peeks.', igBtn: 'Follow @filgyb on Instagram', doneText: 'We’ll email you once on launch day — with your founding code if you’re in the first 500.',
     mailTitle: 'One last step', mailText: 'Tap below to send your request from your email. If nothing opens, write to us at:',
     mailBtn: 'Send my request', copy: 'Copy', copied: 'Copied',
     subject: 'FilGyb waitlist', body: (e) => `Please add me to the FilGyb waitlist and the founding-member offer.\nMy email: ${e}`,
@@ -36,7 +36,10 @@ document.addEventListener('DOMContentLoaded', () => {
     box.className = 'waitlist-done';
     box.setAttribute('role', 'status');
     if (kind === 'done') {
-      box.innerHTML = `<strong>${T.doneTitle}</strong><span>${T.doneText}</span>`;
+      box.innerHTML = `<strong>${T.doneTitle}</strong><span>${T.doneText}</span>`
+        + `<span class="waitlist-ig-line">${T.igLine}</span>`
+        + `<a class="ig-btn" data-ig="after-join" href="https://www.instagram.com/filgyb/" target="_blank" rel="noopener">`
+        + `<span class="ig-glyph" aria-hidden="true"></span>${T.igBtn}</a>`;
     } else {
       box.innerHTML = `<strong>${T.mailTitle}</strong><span>${T.mailText}</span>`
         + `<span class="waitlist-hello"><a href="mailto:${hello}">${hello}</a><button type="button" class="waitlist-copy">${T.copy}</button></span>`
