@@ -64,3 +64,21 @@ body .quiz .quiz-opt.quiz-opt-all .quiz-opt-k { background: #2a1f4d; color: #c4b
 .quiz-r-emoji img { width: 120px; height: 120px; display: inline-block; vertical-align: middle; }
 .quiz-credit { color: #5d6878; font-size: 11px; margin: 10px 0 0; }
 .quiz-credit a { color: inherit; }
+
+/* v3 (2 Dec 2026): dialect switch, username step, video card */
+.quiz-dialect, .quiz-platforms { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: #0e1626; border: 1px solid #2b3a4c; margin: 0 0 18px; }
+body .quiz .quiz-dialect button, body .quiz .quiz-platforms button { min-height: 40px; padding: 0 16px; border-radius: 999px; background: transparent !important; border: 0 !important; color: #a9b6c8 !important; box-shadow: none !important; font-weight: 700; font-size: 14px; }
+body .quiz .quiz-dialect button[aria-pressed="true"], body .quiz .quiz-platforms button[aria-pressed="true"] { background: #f5f7fa !important; color: #081427 !important; }
+.quiz-handle { text-align: center; animation: quiz-in .45s cubic-bezier(.2,.8,.2,1) both; }
+.quiz-handle-emoji { font-size: 54px; line-height: 1; margin-bottom: 8px; animation: quiz-bob 1.2s ease-in-out infinite; }
+.quiz-handle h2 { font-size: clamp(24px, 5vw, 32px); margin: 0 0 8px; }
+.quiz-handle .lead { margin-bottom: 16px; }
+.quiz-handle form { display: flex; align-items: center; gap: 8px; max-width: 460px; margin: 0 auto; padding: 6px 6px 6px 14px; border-radius: 16px; background: #0e1626; border: 1px solid #3a4a7d; }
+.quiz-at { color: #99acff; font-weight: 800; font-size: 18px; }
+.quiz-handle input { flex: 1; min-width: 0; min-height: 44px; background: transparent; border: 0; color: #f5f7fa; font-size: 17px; outline: none; }
+body .quiz .quiz-handle form .button { min-height: 46px; padding: 0 16px; border-radius: 12px; white-space: nowrap; }
+.quiz-handle-error { color: #ff8fa3; font-size: 13.5px; min-height: 1.2em; margin: 8px 0 0; }
+.quiz-handle .quiz-meta a { color: #99acff; }
+@media (max-width: 420px) { .quiz-handle form { flex-wrap: wrap; padding: 8px; } .quiz-handle input { flex-basis: calc(100% - 30px); } body .quiz .quiz-handle form .button { flex-basis: 100%; } }
+.quiz-video { width: 100%; border-radius: 22px; box-shadow: 0 24px 60px #0009; display: block; background: #000; }
+body .quiz .quiz-share:disabled { opacity: .6; }
