@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://vjiphtvjktvxxtemqiep.supabase.co wss://vjiphtvjktvxxtemqiep.supabase.co; form-action 'none'; base-uri 'none'">
-<title>FilGyb Console</title><link rel="icon" href="filgyb-icon.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src https://vjiphtvjktvxxtemqiep.supabase.co wss://vjiphtvjktvxxtemqiep.supabase.co; form-action 'none'; base-uri 'none'">
+<title>FilGyb Console</title><link rel="icon" href="filgyb-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="filgyb-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FilGyb Console"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#070b12">
 <style>
 :root{--bg:#070b12;--bg2:#0a101a;--card:#0e1522;--card2:#121b2b;--line:#1d2a3d;--ink:#e8edf4;--mut:#8b9bb0;--acc:#7c8cff;--acc2:#a26bff;--gold:#f5c76a;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
 *{box-sizing:border-box}html,body{margin:0}body{background:radial-gradient(900px 600px at 85% -10%,#2a2f6a33,transparent 60%),radial-gradient(700px 500px at -10% 110%,#5b2c7a22,transparent 60%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.45;min-height:100vh}
@@ -126,6 +126,21 @@ textarea{min-height:64px}
 .evh{display:grid;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:#0b121e;position:sticky;top:0;z-index:1}
 .evh span:last-child{text-align:right}
 @media(max-width:760px){.live .ev,.live .evh{grid-template-columns:62px 22px minmax(0,1fr) auto}.evh .h-who{display:none}.live .ev .who{grid-column:3}.live .ev .what{grid-column:3}}
+
+.mini-btn{padding:4px 10px!important;font-size:12px!important;margin-left:6px}
+.reason.pick{outline:2px solid var(--acc);border-radius:12px}
+.statebox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#handled details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}#handled summary{cursor:pointer;font-weight:800}
+#fixed a,[data-fixed]{color:var(--acc);cursor:pointer;font-weight:700}
+.kpi .d.up{color:#22c55e}.kpi .d.down{color:#ef4444}
+/* Phone: menu becomes a bottom bar, like an app */
+@media(max-width:760px){
+ aside nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0b1220ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);
+   padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;overflow:visible;order:0}
+ aside nav button{flex-direction:column;gap:2px;padding:6px 4px;font-size:10.5px;min-width:0}aside nav button .ic{font-size:18px}
+ aside nav button .n{position:absolute;top:2px;right:calc(50% - 20px)}aside nav button{position:relative}
+ main{padding-bottom:90px!important}.toast{bottom:92px}
+}
 </style></head><body>
 <div class="gate" id="gate"><div class="login" id="loginBox"><img src="filgyb-icon.png" alt=""><h1>FilGyb Console</h1><p>Super Admin sign-in</p>
  <form id="loginForm" autocomplete="on"><label class="l" for="user">Username</label><input class="field" id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -141,12 +156,15 @@ textarea{min-height:64px}
  <div class="sess"><span>Session ends in</span><b id="timer">15:00</b></div><button class="lock" id="lockNow">🔒<span> Lock now</span></button><button class="pin" id="pin">📌<span> Keep menu open</span></button></div></aside>
 <main><div class="pagehead"><div><h1 id="ptitle">Needs you</h1><small id="psub"></small></div><span class="status" id="conn"><i></i><span>Connecting…</span></span></div>
 <section id="today">
- <div class="toolbar"><span>Window</span><span><button data-hours="24">24 hours</button> <button data-hours="168">7 days</button> <button data-hours="720">30 days</button></span></div>
+ <div class="card pad" id="since" style="margin-bottom:12px"></div>
+ <div class="toolbar"><span>Window · <label style="cursor:pointer"><input type="checkbox" id="testers"> Hide testers</label> <span id="testersNote" style="color:#6b7788"></span></span><span><button data-hours="24">24 hours</button> <button data-hours="168">7 days</button> <button data-hours="720">30 days</button></span></div>
  <div class="g2">
   <div class="card prio bank" style="grid-column:1/-1"><div class="head"><span style="font-size:22px">📩</span><div><h3 style="margin:0">Bank messages</h3><small style="color:#6b7788">Every message with a currency, step by step from the iPhone to a saved transaction</small></div><span class="big bad" id="bankTotal"></span></div>
    <div class="pipe" id="pipe"></div><div id="bankReasons"></div></div>
   <div class="card prio sub" style="grid-column:1/-1"><div class="head"><span style="font-size:22px">💳</span><div><h3 style="margin:0">Subscription issues</h3><small style="color:#6b7788" id="subSince"></small></div><span class="big warn" id="subTotal"></span></div><div id="subReasons"></div></div>
-  <div class="card list" style="grid-column:1/-1"><div class="pad" style="padding-bottom:4px"><h3>People who had problems</h3></div><div id="people"></div></div>
+  <div class="card prio" style="grid-column:1/-1"><div class="head"><span style="font-size:22px">🔌</span><div><h3 style="margin:0">Voice, prices and exchange rates</h3></div><span class="big warn" id="otherTotal"></span></div><div id="otherReasons"></div></div>
+  <div class="card list" style="grid-column:1/-1"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center"><h3 style="margin:0">People with open problems</h3><button class="btn ghost mini-btn" data-csv="people" style="margin-left:auto">⬇️ CSV</button></div><div id="people"></div><div class="pad" id="fixed" style="padding-top:8px"></div></div>
+  <div style="grid-column:1/-1" id="handled"></div>
  </div>
  <div class="note">Bank message <b>text, amounts and sender names are never stored</b>. Only the step a message reached, the reason and the time. Events are kept 30 days.</div>
 </section>
@@ -162,8 +180,8 @@ textarea{min-height:64px}
   <div class="card pad"><h3>From Apple (App Store Connect)</h3><div class="mini" id="apple"></div></div>
  </div>
  <div class="g2" style="margin-top:14px">
-  <div class="card list"><div class="pad" style="padding-bottom:4px"><h3>Ending in the next 7 days</h3></div><div id="ending"></div></div>
-  <div class="card list"><div class="pad" style="padding-bottom:4px"><h3>Ended: win them back</h3></div><div id="ended"></div></div>
+  <div class="card list"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center"><h3 style="margin:0">Ending in the next 7 days</h3><button class="btn ghost mini-btn" data-csv="ending" style="margin-left:auto">⬇️ CSV</button></div><div id="ending"></div></div>
+  <div class="card list"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center"><h3 style="margin:0">Ended: win them back</h3><button class="btn ghost mini-btn" data-csv="ended" style="margin-left:auto">⬇️ CSV</button></div><div id="ended"></div></div>
  </div>
  <div class="card list" style="margin-top:14px"><div class="pad" style="padding-bottom:4px"><h3>Downloads by country</h3></div><div id="regions"></div></div>
 </section>
@@ -174,6 +192,7 @@ textarea{min-height:64px}
   <div class="card list"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center;gap:8px"><span style="font-size:20px">🥇</span><h3 style="margin:0">Metal prices</h3><span class="badge b-g" id="metalBadge" style="margin-left:auto">…</span></div><div id="metals"></div></div>
   <div class="card list"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center;gap:8px"><span style="font-size:20px">💱</span><h3 style="margin:0">Exchange rates</h3><span class="badge b-g" id="fxBadge" style="margin-left:auto">…</span></div><div id="rates"></div></div>
  </div>
+ <div class="card list" style="margin-top:14px"><div class="pad" style="padding-bottom:4px;display:flex;align-items:center"><h3 style="margin:0">🤖 OpenAI use by customer (30 days, estimated cost)</h3><button class="btn ghost mini-btn" data-csv="costs" style="margin-left:auto">⬇️ CSV</button></div><div id="costs"></div></div>
  <div class="note">Spend comes from your OpenAI admin key (updated by OpenAI every few minutes). Prices refresh only when someone opens a screen that needs them, so an old price is normal on a quiet day; failures are what matter.</div>
 </section>
 <section id="health" hidden>
@@ -193,4 +212,4 @@ textarea{min-height:64px}
 </main></div>
 <div class="sheet" id="sheet"><button class="x" id="close" aria-label="Close">✕</button><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
-<script src="console.js?v=4"></script></body></html>
+<script src="console.js?v=5"></script></body></html>

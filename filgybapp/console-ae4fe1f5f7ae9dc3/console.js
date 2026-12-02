@@ -204,53 +204,146 @@ setInterval(() => { if (signedIn && !joined) { loadLive(); } }, 20e3); // Fallba
 setInterval(() => { if (signedIn) { loadToday(); if (!$('#health').hidden) loadHealth(); } }, 60e3);
 
 // ---------- Needs you ----------
-let hours = 24;
+let hours = 24, lastOverview = null;
+const reasonKey = (area, event) => 'reason:' + area + '.' + event;
+async function loadVisit() {
+  const v = await rpc('filgyb_console_visit');
+  const bits = [[v.newProblems, 'new problems', 'bad'], [v.peopleWithProblems, 'people affected', 'warn'], [v.newAccounts, 'new accounts', 'ok'], [v.newPaying, 'new paying', 'ok'],
+    [v.renewed, 'renewed', 'ok'], [v.ended, 'ended', 'warn'], [v.bankSaved, 'bank messages saved', 'ok'], [v.alerts, 'alerts emailed', 'warn']];
+  $('#since').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>🕘 Since your last visit</b><small style="color:#6b7788">${ago(v.since)}</small></div>
+    <div class="mini" style="margin-top:8px">${bits.filter(([n]) => n > 0).map(([n, t, c]) => `<span><b class="${c}">${n}</b> ${t}</span>`).join('') || '<span>Nothing new. ✓</span>'}</div>`;
+}
 async function loadToday() {
-  const o = await rpc('filgyb_console_overview', { p_hours: hours });
+  const o = lastOverview = await rpc('filgyb_console_overview', { p_hours: hours });
   const p = o.pipeline;
   const steps = [['Shortcut ran', 'on the iPhone (build 37+)', p.shortcut, ''], ['Sent to OpenAI', 'passed sign-in and limits', p.sent, ''],
     ['Read by OpenAI', 'amount, type, card digits', p.read, p.readFailed ? p.readFailed + ' failed' : ''], ['Unsure', 'held for their check', p.unsure, ''],
     ['Saved', 'matched to an account', p.saved, p.held ? p.held + ' held for review' : ''], ['Duplicates skipped', 'same message twice', p.duplicates, '']];
   $('#pipe').innerHTML = steps.map(([t, s, n, dr], i) => `<div class="st ${i === 4 ? 'okk' : ''}"><b>${Number(n) || 0}</b><small>${t}</small><small>${s}</small>${dr ? `<span class="drop">${esc(dr)}</span>` : ''}</div>`).join('');
-  const reasonRow = (r, area) => `<div class="reason" data-area="${area}" data-event="${esc(r.event)}"><b class="${r.outcome === 'fail' ? 'bad' : 'warn'}">${r.count}</b><div>${esc(label({ area, event: r.event }))}<small>${r.people} ${r.people === 1 ? 'person' : 'people'} · last ${ago(r.last)}</small></div><span class="fix">${esc(fixFor({ area, event: r.event }) || 'See who')} ›</span></div>`;
+  const reasonRow = r => `<div class="reason" data-area="${esc(r.area)}" data-event="${esc(r.event)}"><b class="${r.outcome === 'fail' ? 'bad' : 'warn'}">${r.count}</b><div>${esc(label(r))}<small>${r.people} ${r.people === 1 ? 'person' : 'people'} · last ${ago(r.last)}${r.count < r.total ? ` · ${r.total - r.count} before you handled it` : ''}</small>${r.lastNote ? `<small>📝 Last time (${day(r.lastNote.at)}): ${esc(r.lastNote.note)}</small>` : ''}</div><span class="fix">${esc(fixFor(r) || 'See who')} ›</span></div>`;
   const quiet = o.quietPhones.length ? `<div class="reason" data-quiet="1"><b class="warn">${o.quietPhones.length}</b><div>Quiet phone: no bank messages for 3+ days<small>They used automatic tracking this month, then it stopped. iOS may have turned the automation off.</small></div><span class="fix">Send "check your automation" ›</span></div>` : '';
-  $('#bankReasons').innerHTML = quiet + (o.bankReasons.map(r => reasonRow(r, 'bank')).join('') || (quiet ? '' : '<div class="empty">No bank message problems in this window. ✓</div>'));
-  $('#subReasons').innerHTML = o.subscriptionReasons.map(r => reasonRow(r, 'subscription')).join('') || '<div class="empty">No subscription problems in this window. ✓</div>';
-  const bt = o.bankReasons.reduce((a, r) => a + r.count, 0) + o.quietPhones.length, st = o.subscriptionReasons.reduce((a, r) => a + r.count, 0);
-  $('#bankTotal').textContent = bt || '✓'; $('#subTotal').textContent = st || '✓'; $('#ncount').textContent = o.people.length; $('#ncount').hidden = !o.people.length;
+  const bank = o.reasons.filter(r => r.area === 'bank'), sub = o.reasons.filter(r => r.area === 'subscription'), other = o.reasons.filter(r => !['bank', 'subscription'].includes(r.area));
+  $('#bankReasons').innerHTML = quiet + bank.map(reasonRow).join('') || '<div class="empty">No open bank message problems. ✓</div>';
+  $('#subReasons').innerHTML = sub.map(reasonRow).join('') || '<div class="empty">No open subscription problems. ✓</div>';
+  $('#otherReasons').innerHTML = other.map(reasonRow).join('') || '<div class="empty">Voice, prices and exchange rates: all fine. ✓</div>';
+  const bt = bank.reduce((a, r) => a + r.count, 0) + o.quietPhones.length, st = sub.reduce((a, r) => a + r.count, 0), ot = other.reduce((a, r) => a + r.count, 0);
+  $('#bankTotal').textContent = bt || '✓'; $('#subTotal').textContent = st || '✓'; $('#otherTotal').textContent = ot || '✓';
+  $('#ncount').textContent = o.people.length; $('#ncount').hidden = !o.people.length;
   $('#subSince').textContent = 'Since ' + ago(o.since);
-  $('#people').innerHTML = o.people.map(x => `<div class="li" data-open="${esc(x.email)}" style="cursor:pointer">👤 ${esc(x.email)}<span>${x.fails ? `<b class="bad">${x.fails} failed</b> · ` : ''}${x.warns} to check · ${esc((x.areas || []).map(a => AREAS[a]?.[0] || a).join(' '))} · ${ago(x.last)}</span></div>`).join('') || '<div class="empty">Nobody had a problem in this window. ✓</div>';
+  $('#people').innerHTML = o.people.map(x => `<div class="li" data-open="${esc(x.email)}" style="cursor:pointer">👤 ${esc(x.email)}${x.tester ? ' <span class="badge b-a">tester</span>' : ''}<span>${x.fails ? `<b class="bad">${x.fails} failed</b> · ` : ''}${x.warns} to check · ${esc((x.areas || []).map(a => AREAS[a]?.[0] || a).join(' '))} · ${ago(x.last)}</span></div>`).join('') || '<div class="empty">Nobody has an open problem. ✓</div>';
+  $('#fixed').innerHTML = o.fixedItself.length ? `✅ <b>${o.fixedItself.length}</b> ${o.fixedItself.length === 1 ? 'person’s problem' : 'people’s problems'} fixed ${o.fixedItself.length === 1 ? 'itself' : 'themselves'}: their next bank message saved fine. <a data-fixed="1">See who</a>` : '';
+  const handled = o.handled.filter(h => !h.key.startsWith('expect:') || true);
+  $('#handled').innerHTML = handled.length ? `<details><summary>🗂 Handled by you (${handled.length})</summary>${handled.map(h => `<div class="li">${h.state === 'resolved' ? '✓' : h.state === 'snoozed' ? '⏰' : '🙈'} ${esc(keyName(h.key))}<span>${h.state}${h.until ? ' until ' + ago(h.until).replace(' ago', '') : ''} · ${ago(h.at)}${h.note ? ' · ' + esc(h.note) : ''} <button class="btn ghost mini-btn" data-undo="${esc(h.key)}">Undo</button></span></div>`).join('')}</details>` : '';
+  $('#testers').checked = o.hideTesters; $('#testersNote').textContent = o.hideTesters && o.testersHidden ? `(${o.testersHidden} hidden in this window)` : '';
   document.querySelectorAll('#today [data-open]').forEach(el => el.onclick = () => openCustomer(el.dataset.open));
   document.querySelectorAll('#today .reason[data-event]').forEach(el => el.onclick = () => whoHad(el.dataset.area, el.dataset.event));
-  const q = $('#today [data-quiet]'); if (q) q.onclick = () => openSheet(`<h3>📩 Quiet phones</h3><p style="color:#6b7788;margin:0 0 10px">Suggested: email them the "check your automation" steps.</p>` +
-    o.quietPhones.map(x => `<div class="reason" data-open="${esc(x.email)}"><b>👤</b><div>${esc(x.email)}<small>last bank message ${ago(x.lastBank)}</small></div><span class="fix">Open ›</span></div>`).join(''), true);
+  document.querySelectorAll('#today [data-undo]').forEach(el => el.onclick = async ev => { ev.stopPropagation(); await rpc('filgyb_console_set_state', { p_key: el.dataset.undo, p_state: 'clear' }); toast('Back in "Needs you"'); loadToday(); });
+  const f = $('#today [data-fixed]'); if (f) f.onclick = () => openSheet('<h3>✅ Fixed themselves</h3>' + o.fixedItself.map(x => `<div class="reason" data-open="${esc(x.email)}"><b>👤</b><div>${esc(x.email)}<small>saved fine ${ago(x.savedAt)}</small></div><span class="fix">Open ›</span></div>`).join(''), true);
+  const q = $('#today [data-quiet]'); if (q) q.onclick = () => { openSheet(`<h3>📩 Quiet phones</h3><p style="color:#6b7788;margin:0 0 10px">Suggested: send the friendly "check your automation" reply.</p>` +
+    o.quietPhones.map(x => `<div class="reason"><b>👤</b><div data-open="${esc(x.email)}" style="cursor:pointer">${esc(x.email)}<small>last bank message ${ago(x.lastBank)}</small></div><span style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost mini-btn" data-reply="${esc(x.email)}">✉️ Reply</button><button class="btn ghost mini-btn" data-qres="${esc(x.userId)}">✓ Resolved</button></span></div>`).join(''), true);
+    document.querySelectorAll('[data-reply]').forEach(b => b.onclick = () => replies(b.dataset.reply, 'automation'));
+    document.querySelectorAll('[data-qres]').forEach(b => b.onclick = async () => { await rpc('filgyb_console_set_state', { p_key: 'quiet:' + b.dataset.qres, p_state: 'resolved' }); b.closest('.reason').remove(); loadToday(); }); };
 }
+const keyName = k => { const [kind, rest] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+  if (kind === 'reason') { const [a, ...e] = rest.split('.'); return label({ area: a, event: e.join('.') }); }
+  if (kind === 'quiet') return 'Quiet phone · ' + (emailOf(rest) || 'customer'); if (kind === 'user') return 'Customer · ' + (emailOf(rest) || rest.slice(0, 8));
+  if (kind === 'expect') return 'Expected · ' + (emailOf(rest.replace('user:', '')) || 'customer'); return k; };
+const emailOf = id => (lastOverview?.people || []).concat(lastOverview?.quietPhones || [], lastOverview?.fixedItself || []).find(p => p.userId === id)?.email;
+function stateButtons(key, what) {
+  return `<div class="statebox"><label class="l">What happened? (optional, remembered for next time)</label><input class="field" id="stNote" maxlength="1000" placeholder="e.g. OpenAI outage 3–3:20 pm, recovered by itself">
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn green" data-st="resolved">✓ Resolved</button><button class="btn ghost" data-st="snoozed">⏰ Snooze 24 h</button>${what === 'reason' ? '' : '<button class="btn ghost" data-st="expected">🙈 Expected for this person</button>'}</div>
+   <small style="color:#6b7788;display:block;margin-top:6px">Resolved and snoozed problems come back only if something new happens.</small></div>`;
+}
+function wireState(key, after) {
+  document.querySelectorAll('#sbody [data-st]').forEach(b => b.onclick = async () => {
+    const st = b.dataset.st, k = st === 'expected' ? 'expect:' + key : key;
+    await rpc('filgyb_console_set_state', { p_key: k, p_state: st, p_hours: 24, p_note: $('#stNote').value.trim() || null });
+    if (st === 'resolved' && key.startsWith('reason:')) { const alertKey = ALERT_FOR[key.slice(7)]; if (alertKey) await rpc('filgyb_console_mute_alert', { p_key: alertKey, p_hours: 24 }).catch(() => {}); }
+    closeSheet(); toast(st === 'resolved' ? 'Marked resolved ✓' : st === 'snoozed' ? 'Snoozed for 24 hours' : 'Won’t flag this person again'); after?.();
+  });
+}
+const ALERT_FOR = { 'bank.openai_unavailable': 'bank_openai', 'bank.openai_unreadable': 'bank_openai', 'bank.limit_project': 'bank_limit', 'subscription.apple_unavailable': 'purchases',
+  'subscription.purchase_unverifiable': 'purchases', 'voice.analysis_failed': 'voice', 'market.price_failed': 'metals', 'market.rates_failed': 'rates' };
 async function whoHad(area, event) {
   const events = (await rpc('filgyb_console_live', { p_after: 0, p_limit: 300, p_only_problems: true })).filter(e => e.area === area && e.event === event && Date.parse(e.at) > Date.now() - hours * 36e5);
   const people = [...new Map(events.filter(e => e.email).map(e => [e.email, e])).values()];
-  openSheet(`<h3>${AREAS[area][0]} ${esc(label({ area, event }))}</h3><p style="color:#6b7788;margin:0 0 10px">${esc(fixFor({ area, event }) || '')}</p>` +
-    (people.map(e => `<div class="reason" data-open="${esc(e.email)}"><b>👤</b><div>${esc(e.email)}<small>${ago(e.at)}${e.app ? ' · app ' + esc(e.app) : ''}</small></div><span class="fix">Open ›</span></div>`).join('') || '<div class="empty">No named customers (for example, server-wide limits).</div>'), true);
+  openSheet(`<h3>${AREAS[area]?.[0] || ''} ${esc(label({ area, event }))}</h3><p style="color:#6b7788;margin:0 0 10px">${esc(fixFor({ area, event }) || '')}</p>` +
+    (people.map(e => `<div class="reason" data-open="${esc(e.email)}"><b>👤</b><div>${esc(e.email)}<small>${ago(e.at)}${e.app ? ' · app ' + esc(e.app) : ''}</small></div><span class="fix">Open ›</span></div>`).join('') || '<div class="empty">No named customers (for example, a server-wide problem).</div>') +
+    stateButtons(reasonKey(area, event), 'reason'), true);
+  wireState(reasonKey(area, event), loadToday);
 }
 document.querySelectorAll('[data-hours]').forEach(b => b.onclick = () => { hours = Number(b.dataset.hours); markRange('[data-hours]', b.dataset.hours); loadToday(); });
 const markRange = (sel, v) => document.querySelectorAll(sel).forEach(x => { const on = x.dataset[sel.includes('hours') ? 'hours' : 'range'] == v; x.style.background = on ? '#e8edf4' : ''; x.style.color = on ? '#0b1220' : ''; });
+$('#testers').onchange = async e => { await rpc('filgyb_console_settings', { p_hide_testers: e.target.checked }); toast(e.target.checked ? 'Testers hidden from "Needs you" and alerts' : 'Testers shown'); loadToday(); };
+
+// ---------- Ready-made replies (Arabic first, then English) ----------
+const SIGN = { ar: 'باسم\nفريق FilGyb', en: 'Basem\nThe FilGyb team' };
+const REPLIES = {
+  automation: { t: '📩 Bank messages stopped', s: 'رسائل البنك وصلت لك؟ / Your bank messages in FilGyb',
+    ar: 'أهلاً 👋\n\nلاحظنا إن رسائل البنك ما وصلت لـ FilGyb من كم يوم، وغالباً السبب بسيط: iPhone أحياناً يوقف الأتمتة بعد التحديث.\n\nللتأكد خلال دقيقة:\n١. افتح تطبيق الاختصارات ← الأتمتة\n٢. تأكد إن أتمتة رسائل البنك مفعّلة و«تشغيل فوري» مختار\n٣. افتح FilGyb مرة وحدة عشان يرسل أي رسائل محفوظة\n\nوإذا احتجت أي مساعدة، رد على هالإيميل ونساعدك بكل سرور.',
+    en: 'Hi there 👋\n\nWe noticed your bank messages haven’t reached FilGyb for a few days. Usually it’s something small: iOS sometimes switches automations off after an update.\n\nA one-minute check:\n1. Open Shortcuts → Automation\n2. Make sure the bank message automation is on and set to “Run Immediately”\n3. Open FilGyb once so it sends anything it saved\n\nIf anything looks off, just reply and we’ll sort it out together.' },
+  update: { t: '⬆️ Please update FilGyb', s: 'تحديث جديد لـ FilGyb / A FilGyb update for you',
+    ar: 'أهلاً 👋\n\nفيه نسخة أحدث من FilGyb فيها تحسينات وإصلاحات للمشكلة اللي واجهتك.\n\nحدّث التطبيق من App Store (أو TestFlight إذا كنت من المختبرين)، وافتحه مرة وحدة، وكل شيء محفوظ بيرجع يشتغل تلقائياً.\n\nشكراً على صبرك 🙏',
+    en: 'Hi there 👋\n\nThere’s a newer version of FilGyb with fixes for the issue you ran into.\n\nUpdate from the App Store (or TestFlight if you’re testing with us), open FilGyb once, and everything it saved will carry on automatically.\n\nThanks for your patience 🙏' },
+  signin: { t: '🔐 Sign in again', s: 'خطوة صغيرة في FilGyb / One small step in FilGyb',
+    ar: 'أهلاً 👋\n\nيبدو إن تسجيل الدخول في FilGyb انتهى، فرسائل البنك محفوظة بأمان على جوالك لكنها ما انرسلت.\n\nافتح FilGyb وسجّل دخولك بنفس الطريقة اللي استخدمتها أول مرة (Apple أو Google أو الإيميل)، وبعدها تتسجّل الرسائل تلقائياً.',
+    en: 'Hi there 👋\n\nIt looks like your FilGyb sign-in expired, so your bank messages are saved safely on your iPhone but haven’t been sent yet.\n\nOpen FilGyb and sign in the same way you did the first time (Apple, Google or email), and they’ll be recorded automatically.' },
+  consent: { t: '🛡 Turn on automatic analysis', s: 'تفعيل التحليل التلقائي / Turning on automatic analysis',
+    ar: 'أهلاً 👋\n\nعشان يقرأ FilGyb رسائل البنك تلقائياً، يحتاج موافقتك مرة وحدة.\n\nافتح FilGyb ← الإعدادات ← الخصوصية والموافقة، وفعّل التحليل التلقائي. بعدها كل الرسائل المحفوظة بتتسجّل لحالها.',
+    en: 'Hi there 👋\n\nFilGyb needs your OK once before it can read bank messages automatically.\n\nOpen FilGyb → Settings → Privacy & consent and turn on automatic analysis. Everything it saved will then be recorded on its own.' },
+  gift: { t: '🎁 Free days given', s: 'هدية من FilGyb 🎁 / A little gift from FilGyb 🎁',
+    ar: 'أهلاً 👋\n\nأضفنا لحسابك أيام مجانية من FilGyb Pro كهدية منا ❤️\n\nافتح FilGyb وبتلقاها جاهزة (تظهر في الإعدادات باسم «هدية FilGyb Pro»). ما تحتاج تسوي أي شيء ثاني.\n\nاستمتع!',
+    en: 'Hi there 👋\n\nWe’ve added free days of FilGyb Pro to your account, as a little gift from us ❤️\n\nJust open FilGyb and it’s ready (Settings shows “FilGyb Pro gift”). Nothing else to do.\n\nEnjoy!' },
+  otherAccount: { t: '💳 Plan is on another sign-in', s: 'اشتراكك في FilGyb محفوظ / Your FilGyb plan is safe',
+    ar: 'أهلاً 👋\n\nاشتراكك محفوظ وما ضاع شيء 🙂 بس هو مربوط بطريقة تسجيل دخول ثانية غير اللي تستخدمها الحين.\n\nسجّل خروج من FilGyb، وادخل بالطريقة اللي استخدمتها وقت الاشتراك (مثلاً Apple)، وبيرجع اشتراكك مباشرة.\n\nإذا مو متأكد أي طريقة، رد علينا ونساعدك.',
+    en: 'Hi there 👋\n\nYour plan is safe and nothing is lost 🙂 It’s just linked to a different sign-in than the one you’re using now.\n\nSign out of FilGyb and sign in the way you did when you subscribed (for example with Apple), and your plan will be right there.\n\nNot sure which one? Just reply and we’ll help.' },
+  restore: { t: '🔄 Tap Restore', s: 'استعادة الاشتراك في FilGyb / Restoring your FilGyb plan',
+    ar: 'أهلاً 👋\n\nApple أحياناً تتأخر دقائق في تأكيد الاشتراك. افتح FilGyb ← الإعدادات ← الاشتراك واضغط «استعادة»، وبيتفعّل اشتراكك.\n\nوإذا ما ضبط، رد علينا ونتابعه معك.',
+    en: 'Hi there 👋\n\nApple sometimes takes a few minutes to confirm a plan. Open FilGyb → Settings → Plan and tap “Restore”, and you’re all set.\n\nIf it still doesn’t work, just reply and we’ll follow it up with you.' },
+  winback: { t: '💙 We miss you', s: 'وحشتنا في FilGyb 💙 / We miss you at FilGyb 💙',
+    ar: 'أهلاً 👋\n\nلاحظنا إن اشتراكك في FilGyb انتهى، وحبينا نقول: وحشتنا! 💙\n\nإذا فيه شيء ما عجبك أو تتمنى نضيفه، رد علينا بكلمة، رأيك يفرق معنا كثير. وإذا حبيت ترجع، كل سجلاتك موجودة وتنتظرك.',
+    en: 'Hi there 👋\n\nWe noticed your FilGyb plan ended, and wanted to say: we miss you! 💙\n\nIf something didn’t feel right, or there’s something you wish FilGyb did, a one-line reply means a lot to us. And if you come back, all your records are right where you left them.' },
+  thanks: { t: '🙏 Thank you', s: 'شكراً لك من FilGyb 🙏 / Thank you from FilGyb 🙏',
+    ar: 'أهلاً 👋\n\nشكراً إنك معنا في FilGyb 🙏 وجودك يفرق معنا.\n\nأي سؤال أو فكرة، رد على هالإيميل مباشرة، نقرأ كل رسالة.',
+    en: 'Hi there 👋\n\nThank you for being part of FilGyb 🙏 It truly means a lot.\n\nAny question or idea, just reply to this email. We read every message.' },
+};
+function replies(email, pick) {
+  const code = current?.user?.email === email && current?.extra?.supportCode ? current.extra.supportCode : '';
+  openSheet(`<h3>✉️ Ready-made replies for ${esc(email)}</h3><p style="color:#6b7788;margin:0 0 10px">Arabic first, then English. Opens your email app with it written; you can edit before sending.</p>` +
+    Object.entries(REPLIES).map(([k, r]) => `<div class="reason ${k === pick ? 'pick' : ''}" data-r="${k}"><b>${r.t.split(' ')[0]}</b><div>${esc(r.t.slice(r.t.indexOf(' ') + 1))}<small>${esc(r.en.split('\n')[2].slice(0, 90))}…</small></div><span class="fix">Write ›</span></div>`).join(''));
+  document.querySelectorAll('#sbody [data-r]').forEach(el => el.onclick = () => {
+    const r = REPLIES[el.dataset.r];
+    const body = r.ar + '\n\n' + SIGN.ar + '\n\n— — —\n\n' + r.en + '\n\n' + SIGN.en + (code ? '\n\nSupport code: ' + code : '');
+    location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(r.s) + '&body=' + encodeURIComponent(body);
+  });
+}
 
 // ---------- Customers ----------
 let current = null, kindFilter = 'all';
 async function openCustomer(email) { closeSheet(); tab('customer'); $('#q').value = email; kindFilter = 'all'; await search(); }
 async function search() {
-  const q = $('#q').value.trim(), r = $('#result');
-  if (q.length < 3) { r.innerHTML = '<div class="card empty">Type at least 3 letters of an email.</div>'; return; }
+  let q = $('#q').value.trim(); const r = $('#result');
+  if (q.length < 3) { r.innerHTML = '<div class="card empty">Type at least 3 letters of an email, or a support code like FG-94E447AC.</div>'; return; }
   r.innerHTML = '<div class="card empty">Searching…</div>';
+  if (/^\s*fg-?[0-9a-f]{8}\s*$/i.test(q)) { const email = await rpc('filgyb_console_find_code', { p_code: q }); if (!email) { r.innerHTML = `<div class="card empty">No account has support code <b>${esc(q.toUpperCase())}</b>.</div>`; return; } q = email; $('#q').value = email; }
   const c = await rpc('filgyb_console_customer', { p_query: q });
   if (!c.user) {
     r.innerHTML = c.matches?.length ? `<div class="card matches">${c.matches.map(m => `<div class="reason" data-open="${esc(m.email)}"><b>👤</b><div>${esc(m.email)}</div><span class="fix">Open ›</span></div>`).join('')}</div>`
       : `<div class="card empty">No FilGyb account matches <b>${esc(q)}</b>.</div>`;
     r.querySelectorAll('[data-open]').forEach(el => el.onclick = () => openCustomer(el.dataset.open)); return;
   }
+  c.extra = await rpc('filgyb_console_customer_extra', { p_user_id: c.user.id }).catch(() => ({}));
   current = c; drawCustomer();
 }
+// Same event repeated back to back becomes one row "×n".
+function grouped(list) {
+  const out = [];
+  for (const e of list) { const last = out[out.length - 1];
+    if (last && last.area === e.area && last.event === e.event && last.outcome === e.outcome) { last.times = (last.times || 1) + 1; last.firstAt = e.at; } else out.push({ ...e }); }
+  return out;
+}
 function drawCustomer() {
-  const c = current, u = c.user, r = $('#result');
+  const c = current, u = c.user, x = c.extra || {}, r = $('#result');
   const plan = c.plans.find(p => p.active && p.environment === 'Production') || c.plans.find(p => p.active);
   const planText = u.giftUntil && Date.parse(u.giftUntil) > Date.now() ? ['🎁 Free days until ' + day(u.giftUntil), 'ok']
     : plan ? [(plan.plan === 'annual' ? 'FilGyb Pro · annual' : 'FilGyb · monthly') + ' · until ' + day(plan.until) + (plan.environment === 'Sandbox' ? ' (TestFlight)' : ''), 'ok']
@@ -258,29 +351,41 @@ function drawCustomer() {
     : c.plans.length ? ['No active plan · ended ' + day(c.plans[0].until), 'bad'] : ['No plan', 'warn'];
   const dev = c.devices.find(d => !d.web) || c.devices[0];
   const fails = c.counts.fails, warns = c.counts.warns;
-  const health = fails > 2 ? ['b-r', 'Needs help'] : fails || warns > 3 ? ['b-a', 'Watch'] : ['b-g', 'Healthy'];
+  const health = x.expected ? ['b-g', 'Expected'] : fails > 2 ? ['b-r', 'Needs help'] : fails || warns > 3 ? ['b-a', 'Watch'] : ['b-g', 'Healthy'];
   const kinds = ['all', ...new Set(c.timeline.map(e => e.area))];
-  r.innerHTML = `<div class="card summary"><div><small>Email</small><b>${esc(u.email)}</b></div><div><small>Account since</small><b>${day(u.createdAt)}</b></div>
+  const st = x.state ? (x.state.state === 'snoozed' && Date.parse(x.state.until) < Date.now() ? null : x.state) : null;
+  r.innerHTML = `<div class="card summary"><div><small>Email</small><b>${esc(u.email)}</b>${x.tester ? ' <span class="badge b-a">tester</span>' : ''}</div><div><small>Account since</small><b>${day(u.createdAt)}</b></div>
    <div><small>Signs in with</small><b>${esc((u.methods || []).join(' · ') || '—')}</b></div><div><small>Last sign-in</small><b>${ago(u.lastSignIn)}</b><small>${dev ? (dev.web ? 'web' : 'app build ' + esc(dev.app ?? '?') + ' · Darwin ' + esc(dev.system ?? '?')) : ''}</small></div>
    <div><small>Plan</small><b class="${planText[1]}">${esc(planText[0])}</b></div><div><small>Bank messages saved (7 days)</small><b>${c.counts.bankSaved7d}</b><small>last bank event ${ago(c.counts.lastBank)}</small></div>
-   <div><small>Problems (30 days)</small><b class="${fails ? 'bad' : warns ? 'warn' : 'ok'}">${fails} failed · ${warns} to check</b></div><div><small>Health</small><span class="badge ${health[0]}">${health[1]}</span></div>
+   <div><small>Problems (30 days)</small><b class="${fails ? 'bad' : warns ? 'warn' : 'ok'}">${fails} failed · ${warns} to check</b>${st ? `<small>${st.state === 'resolved' ? '✓ resolved' : '⏰ snoozed'} ${ago(st.at)}${st.note ? ': ' + esc(st.note) : ''}</small>` : ''}</div>
+   <div><small>Health · support code</small><span class="badge ${health[0]}">${health[1]}</span> <b style="font-family:ui-monospace,Menlo,monospace;font-size:12.5px">${esc(x.supportCode || '')}</b></div>
    <div style="grid-column:1/-1"><small>Your notes (only you see them)</small>${c.notes.map(n => `<div class="mini"><span>${day(n.at)}: ${esc(n.note)}</span></div>`).join('')}
     <div style="display:flex;gap:8px;margin-top:6px"><input class="field" id="note" placeholder="Add a note, e.g. uses two phones · prefers Arabic" maxlength="2000"><button class="btn ghost" id="addNote">Save</button></div></div>
-   <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn green" id="give">🎁 Give access</button>${u.giftUntil && Date.parse(u.giftUntil) > Date.now() ? '<button class="btn ghost" id="endGift">Take free days back</button>' : ''}<a class="btn ghost" href="mailto:${encodeURIComponent(u.email)}" style="text-decoration:none">✉️ Email them</a></div></div>
+   <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="handle">✓ Handle their problems</button><button class="btn green" id="give">🎁 Give access</button>${u.giftUntil && Date.parse(u.giftUntil) > Date.now() ? '<button class="btn ghost" id="endGift">Take free days back</button>' : ''}
+    <button class="btn ghost" id="reply">✉️ Ready-made replies</button><button class="btn ghost" id="tester">${x.markedTester ? 'Not a tester' : '🧪 Mark as tester'}</button>${x.expected ? '<button class="btn ghost" id="unexpect">Flag again</button>' : ''}</div></div>
   <div class="filters" id="cfilters">${kinds.map(k => `<button data-k="${k}" class="${k === kindFilter ? 'on' : ''}">${k === 'all' ? 'Everything' : (AREAS[k]?.[0] || '') + ' ' + (AREAS[k]?.[1] || k)}</button>`).join('')}<button data-k="problems" class="${kindFilter === 'problems' ? 'on' : ''}">Only problems</button></div><div class="card" id="tl"></div>`;
   const tl = $('#tl');
-  c.timeline.filter(e => kindFilter === 'all' || (kindFilter === 'problems' ? ['warn', 'fail'].includes(e.outcome) : e.area === kindFilter)).forEach(e => tl.appendChild(row(e)));
+  grouped(c.timeline.filter(e => kindFilter === 'all' || (kindFilter === 'problems' ? ['warn', 'fail'].includes(e.outcome) : e.area === kindFilter))).forEach(e => tl.appendChild(row(e)));
   if (!tl.children.length) tl.innerHTML = '<div class="empty">Nothing in this view yet.</div>';
   r.querySelectorAll('#cfilters button').forEach(b => b.onclick = () => { kindFilter = b.dataset.k; drawCustomer(); });
   $('#give').onclick = giveAccess;
+  $('#reply').onclick = () => replies(u.email, guessReply(c));
+  $('#handle').onclick = () => { openSheet(`<h3>✓ Handle ${esc(u.email)}’s problems</h3>` + stateButtons('user:' + u.id, 'user')); wireState('user:' + u.id, search); };
+  $('#tester').onclick = async () => { await rpc('filgyb_console_mark_tester', { p_user_id: u.id, p_tester: !x.markedTester }); toast(x.markedTester ? 'No longer a tester' : 'Marked as tester'); search(); };
+  if ($('#unexpect')) $('#unexpect').onclick = async () => { await rpc('filgyb_console_set_state', { p_key: 'expect:user:' + u.id, p_state: 'clear' }); toast('Will flag their problems again'); search(); };
   if ($('#endGift')) $('#endGift').onclick = async () => { await rpc('filgyb_console_end_gift', { p_user_id: u.id }); toast('Free days taken back'); search(); };
   $('#addNote').onclick = async () => { const t = $('#note').value.trim(); if (!t) return; await rpc('filgyb_console_add_note', { p_user_id: u.id, p_note: t }); toast('Note saved'); search(); };
 }
+const guessReply = c => { const recent = c.timeline.filter(e => ['warn', 'fail'].includes(e.outcome)).map(e => e.area + '.' + e.event);
+  if (recent.some(e => e === 'subscription.other_account')) return 'otherAccount'; if (recent.some(e => /apple_updating|purchase_failed|restore_failed/.test(e))) return 'restore';
+  if (recent.some(e => e === 'bank.signed_out')) return 'signin'; if (recent.some(e => e === 'bank.no_consent')) return 'consent';
+  if (recent.some(e => e.startsWith('bank.'))) return 'update'; if (c.plans.length && !c.plans.some(p => p.active)) return 'winback'; return 'thanks'; };
+
 function row(e, live) {
   const [ic] = AREAS[e.area] || ['•'], [cl, lab] = PILL[e.outcome] || PILL.info;
   const el = document.createElement('div'); el.className = 'ev';
   const note = [fixFor(e), detailText(e.detail)].filter(Boolean).join(' · ');
-  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who" title="${esc(e.email || '')}">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${note ? `<small>${esc(note)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
+  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who" title="${esc(e.email || '')}">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${e.times > 1 ? ` <b class="warn">×${e.times}</b>` : ''}${note ? `<small>${esc(note)}</small>` : ''}${e.times > 1 ? `<small>from ${ago(e.firstAt)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
   el.onclick = () => openSheet(`<h3>${ic} ${esc(label(e))}</h3><div class="kv">${[['Customer', e.email || '—'], ['When', new Date(e.at).toLocaleString()], ['Area', AREAS[e.area]?.[1] || e.area], ['From', e.source],
     ['What to do', fixFor(e) || '—'], ['Details', detailText(e.detail) || '—'], ['App', e.app || '—'], ['iOS', e.os || '—'], ['Message ref', e.capture ? e.capture + '…' : '—'], ['Code', e.area + '.' + e.event]]
     .map(([k, v]) => `<span>${k}</span><div>${esc(v)}</div>`).join('')}</div>${live && e.email ? `<button class="btn ghost" style="margin-top:12px" data-open="${esc(e.email)}">Open customer ›</button>` : ''}`, true);
@@ -315,17 +420,29 @@ $('#go').onclick = () => { kindFilter = 'all'; search(); };
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { kindFilter = 'all'; search(); } });
 
 // ---------- Stats ----------
-let range = 30, appleAsked = false;
+let range = 30, appleAsked = false, lastStats = null;
+// CSV export of a list (opens a download). Only what the list already shows.
+function csv(name, rows) {
+  if (!rows.length) { toast('Nothing to export'); return; }
+  const cols = Object.keys(rows[0]), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const blob = new Blob(['\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'filgyb-' + name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 async function loadStats() {
   if (!appleAsked) { appleAsked = true; call('/functions/v1/filgyb-console', { body: { action: 'apple_stats' } }).then(r => { window.appleConfigured = r.configured; if (r.configured) loadStats(); }).catch(() => {}); }
-  const s = await rpc('filgyb_console_stats', { p_days: range }), p = s.plans;
+  const [s, tr] = await Promise.all([rpc('filgyb_console_stats', { p_days: range }), rpc('filgyb_console_trends', { p_days: range }).catch(() => ({}))]), p = s.plans;
+  const arrow = (pair, goodUp = true) => { if (!pair) return ''; const [now, before] = pair.map(Number); if (!before && !now) return '';
+    if (!before) return ' <span class="d up">▲ new</span>'; const pc = Math.round((now - before) / before * 100); if (!pc) return ' <span class="d">= same</span>';
+    return ` <span class="d ${(pc > 0) === goodUp ? 'up' : 'down'}">${pc > 0 ? '▲' : '▼'} ${Math.abs(pc)}%</span>`; };
   const apple = Object.fromEntries((s.apple.rows || []).map(x => [x.report + ':' + x.key, Number(x.value)]));
   const subscribe = apple['subscription_event:event:Subscribe'] ?? null, cancel = apple['subscription_event:event:Cancel'] ?? null;
-  const K = [['Downloads', apple['sales:downloads'] ?? '—', 'from Apple · last ' + range + ' days'], ['Accounts', s.accounts, s.newAccounts + ' new in ' + range + ' days'],
+  const K = [['Downloads', apple['sales:downloads'] ?? '—', 'from Apple · last ' + range + ' days', arrow(tr.downloads)], ['Accounts', s.accounts, s.newAccounts + ' new in ' + range + ' days', arrow(tr.newAccounts)],
     ['Paying now', p.annualActive + p.monthlyActive, 'annual ' + p.annualActive + ' · monthly ' + p.monthlyActive], ['Active this week', s.activeWeek, 'opened FilGyb in 7 days'],
-    ['Ending in 7 days', p.endingIn7Days, 'renew or end soon'], ["Didn't renew", p.endedRecently, 'ended in ' + range + ' days · ' + p.ended + ' all time'],
-    ['Cancelled (auto-renew off)', cancel ?? '—', 'from Apple · ' + range + ' days'], ['Free days (gifts)', p.gifts, 'TestFlight testers: ' + p.sandboxActive]];
-  $('#kpis').innerHTML = K.map(([t, v, sub]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div><small>${esc(sub)}</small></div>`).join('');
+    ['Ending in 7 days', p.endingIn7Days, 'renew or end soon'], ["Didn't renew", p.endedRecently, 'ended in ' + range + ' days · ' + p.ended + ' all time', arrow(tr.ended, false)],
+    ['Cancelled (auto-renew off)', cancel ?? '—', 'from Apple · ' + range + ' days', arrow(tr.cancels, false)], ['Free days (gifts)', p.gifts, 'TestFlight testers: ' + p.sandboxActive]];
+  K[2][3] = arrow(tr.newPaying);
+  $('#kpis').innerHTML = K.map(([t, v, sub, trend]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div>${trend || ''}<small>${esc(sub)}</small><small style="color:#6b7788">${trend ? 'vs the ' + range + ' days before' : ''}</small></div>`).join('');
+  lastStats = s;
   const days = s.signupsByDay, max = Math.max(1, ...days.map(d => d.count)), w = 320 / Math.max(1, range);
   const at = Object.fromEntries(days.map(d => [d.day, d.count])); let bars = '';
   for (let i = 0; i < range; i++) { const dd = new Date(Date.now() - (range - 1 - i) * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }), n = at[dd] || 0;
@@ -369,11 +486,17 @@ async function loadHealth() {
 const money = v => '$' + (Number(v) || 0).toFixed(2);
 const age = iso => { if (!iso) return '—'; const h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' days'; };
 const badge = (el, kind, text) => { el.className = 'badge ' + { g: 'b-g', a: 'b-a', r: 'b-r' }[kind]; el.textContent = text; };
-let serverServices = null;
+let serverServices = null, lastCosts = [];
 async function loadServices() {
   const [db, ext] = await Promise.all([rpc('filgyb_console_services'), call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({}))]);
   serverServices = ext;
   const o = db.openai, ai = ext.openai || {};
+  rpc('filgyb_console_costs').then(list => {
+    const totalReq = (ai.models || []).reduce((a, m) => a + m.requests, 0), perReq = ai.configured && !ai.error && totalReq ? (ai.days || []).reduce((a, d) => a + d.usd, 0) / totalReq : null;
+    lastCosts = list.map(x => ({ email: x.email, bank: x.bank, voice: x.voice, filo: x.filo, estimate: perReq == null ? '' : (x.requests * perReq).toFixed(2), tester: x.tester ? 'yes' : '' }));
+    $('#costs').innerHTML = list.map(x => `<div class="li" data-open="${esc(x.email)}" style="cursor:pointer">👤 ${esc(x.email)}${x.tester ? ' <span class="badge b-a">tester</span>' : ''}<span>📩 ${x.bank} · 🎙️ ${x.voice} · 🧠 ${x.filo}${perReq == null ? '' : ' · <b>≈ ' + money(x.requests * perReq) + '</b>'}</span></div>`).join('') || '<div class="empty">No OpenAI use by customers yet.</div>';
+    document.querySelectorAll('#costs [data-open]').forEach(el => el.onclick = () => openCustomer(el.dataset.open));
+  }).catch(() => {});
   $('#aiKpis').innerHTML = [['Spend today', ai.configured && !ai.error ? money(ai.today) : '—', 'from OpenAI'], ['This month', ai.configured && !ai.error ? money(ai.month) : '—', 'from OpenAI'],
     ['Bank messages today', o.bankToday + ' / ' + o.bankLimit, 'daily limit'], ['Filo today', o.filoToday + ' / ' + o.filoLimit, 'daily limit']]
     .map(([t, v, s]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div><small>${s}</small></div>`).join('');
@@ -407,7 +530,8 @@ async function loadSupabase() {
     (st.incidents || []).map(i => `<div class="reason"><b class="warn">i</b><div>${esc(i.name)}<small>${esc(i.status)} · ${esc(i.impact)}</small></div></div>`).join('');
   const bad = (st.affected || []).length || jobsBad.length || ms > 1500 || s.failsLastHour > 10, warn = ms > 600 || !joined || !st.reachable || s.dbBytes > s.dbLimitBytes * 0.8;
   badge($('#sbBadge'), bad ? 'r' : warn ? 'a' : 'g', bad ? 'Problem' : warn ? 'Check' : 'Healthy');
-  $('#alerts').innerHTML = db.alerts.map(a => `<div class="li">⚠️ ${esc(a.title)}<span style="color:#6b7788">${ago(a.lastSent)}${a.times > 1 ? ' · ' + a.times + ' times' : ''}</span></div>`).join('') || '<div class="empty">No alerts in the last 7 days. ✓</div>';
+  $('#alerts').innerHTML = db.alerts.map(a => `<div class="li">${a.key.startsWith('weekly:') ? '📊' : '⚠️'} ${esc(a.title)}<span style="color:#6b7788">${ago(a.lastSent)}${a.times > 1 ? ' · ' + a.times + ' times' : ''}${a.key.startsWith('weekly:') ? '' : ` <button class="btn ghost mini-btn" data-mute="${esc(a.key)}">Mute 24 h</button>`}</span></div>`).join('') || '<div class="empty">No alerts in the last 7 days. ✓</div>';
+  document.querySelectorAll('[data-mute]').forEach(b => b.onclick = async () => { await rpc('filgyb_console_mute_alert', { p_key: b.dataset.mute, p_hours: 24 }); toast('Muted for 24 hours'); b.remove(); });
 }
 
 // ---------- Live ----------
@@ -452,10 +576,20 @@ $('#pin').onclick = () => { const on = shell.classList.toggle('pinned'); localSt
 async function start() {
   signedIn = true; left = IDLE; gate.hidden = true; toast('Welcome back, Basem');
   markRange('[data-hours]', hours); markRange('[data-range]', range);
-  tab('today'); openSocket(); loadLive().catch(() => {});
+  tab('today'); openSocket(); loadLive().catch(() => {}); loadVisit().catch(() => {});
+  const mute = decodeURIComponent((location.hash.match(/#mute=([^&]+)/) || [])[1] || '');
+  if (mute) { rpc('filgyb_console_mute_alert', { p_key: mute, p_hours: 24 }).then(() => toast('Alert muted for 24 hours')).catch(() => {}); history.replaceState(null, '', location.pathname); }
 }
 // Reopening the tab within the session: keep going only if the server still says admin + 2-step.
 (async () => {
   if (S) { try { if (await rpc('filgyb_is_console_admin') === true) return start(); } catch { /* fall through */ } }
   save(null); $('#user').focus();
 })();
+
+document.querySelectorAll('[data-csv]').forEach(b => b.onclick = () => {
+  const s = lastStats, o = lastOverview, k = b.dataset.csv;
+  if (k === 'ending') csv('ending-7-days', (s?.endingList || []).map(x => ({ email: x.email, plan: x.plan, until: x.until })));
+  if (k === 'ended') csv('ended', (s?.endedList || []).map(x => ({ email: x.email, plan: x.plan, ended: x.ended })));
+  if (k === 'people') csv('needs-you', (o?.people || []).map(x => ({ email: x.email, failed: x.fails, to_check: x.warns, last: x.last })).concat((o?.quietPhones || []).map(x => ({ email: x.email, failed: '', to_check: 'quiet phone', last: x.lastBank }))));
+  if (k === 'costs') csv('openai-by-customer', lastCosts);
+});
