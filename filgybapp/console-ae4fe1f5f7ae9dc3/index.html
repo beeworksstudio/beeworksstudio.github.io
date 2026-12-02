@@ -1,0 +1,177 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://vjiphtvjktvxxtemqiep.supabase.co wss://vjiphtvjktvxxtemqiep.supabase.co; form-action 'none'; base-uri 'none'">
+<title>FilGyb Console</title><link rel="icon" href="filgyb-icon.png">
+<style>
+:root{--bg:#070b12;--bg2:#0a101a;--card:#0e1522;--card2:#121b2b;--line:#1d2a3d;--ink:#e8edf4;--mut:#8b9bb0;--acc:#7c8cff;--acc2:#a26bff;--gold:#f5c76a;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}html,body{margin:0}body{background:radial-gradient(900px 600px at 85% -10%,#2a2f6a33,transparent 60%),radial-gradient(700px 500px at -10% 110%,#5b2c7a22,transparent 60%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.45;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+.banner{background:#2a1f05;border-bottom:1px solid #4a3a10;color:#f5d48a;font-size:12px;padding:6px 14px;text-align:center}
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);background:linear-gradient(180deg,#0b1220,#080d16);display:flex;flex-direction:column;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px}.brand img{width:40px;height:40px;border-radius:12px;box-shadow:0 6px 20px #0008}
+.brand b{font-size:16px;letter-spacing:.2px}.brand small{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:10px 12px;border-radius:12px;font-weight:650;color:#b8c4d6;text-align:left}
+nav button:hover{background:#111a2a}nav button.on{background:linear-gradient(90deg,#24306a,#1a2240);color:#fff;box-shadow:inset 0 0 0 1px #34408a}
+nav button .ic{width:22px;text-align:center}
+.n{margin-left:auto;display:inline-block;min-width:22px;padding:1px 7px;border-radius:99px;background:var(--bad);color:#1a0505;font-size:11px;font-weight:900;text-align:center}
+.me{margin-top:auto;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.me .row{display:flex;align-items:center;gap:10px}.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#c8892e);color:#2b1a02;display:grid;place-items:center;font-weight:900}
+.me b{display:block;font-size:14px}.role{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid #5a4417;border-radius:99px;padding:1px 8px;margin-top:2px}
+.sess{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--mut)}.sess b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:13px}
+.lock{width:100%;margin-top:8px;border:1px solid var(--line);background:#0b111c;border-radius:10px;padding:7px;font-weight:700;font-size:12.5px}
+main{max-width:1080px;width:100%;margin:0 auto;padding:22px 22px 60px}
+main,aside,.summary>*,.card,.g2>*,.g4>*{min-width:0}.mini span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;margin:0 0 16px}.pagehead h1{margin:0;font-size:24px;letter-spacing:-.01em}.pagehead small{color:var(--mut)}
+h2{font-size:18px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}
+@media(max-width:860px){.shell{grid-template-columns:1fr}aside{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px;gap:10px;z-index:6;border-right:0;border-bottom:1px solid var(--line)}
+ nav{flex-direction:row;overflow-x:auto;width:100%;order:3}nav button{padding:8px 10px;white-space:nowrap}.me{margin:0 0 0 auto;padding:6px 10px}.me .sess,.me .lock,.me .role{display:none}.me b{font-size:12.5px}.av{width:30px;height:30px;font-size:12px}main{padding:16px}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0006}
+.pad{padding:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:760px){.g2{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+.big{font-size:28px;font-weight:900;letter-spacing:-.02em}.kpi small{display:block;color:var(--mut);font-size:12px}.kpi .d{font-size:12px;font-weight:800}
+.up,.ok{color:var(--ok)}.down,.bad{color:var(--bad)}.warn{color:var(--warn)}
+.prio{border-width:1px}.prio.bank{box-shadow:0 0 0 1px #5b2330,0 10px 30px #0006}.prio.sub{box-shadow:0 0 0 1px #5a4417,0 10px 30px #0006}
+.prio .head{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--line)}.prio .head .big{margin-left:auto}.prio .head small{color:var(--mut)!important}
+.reason{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer}.reason:last-child{border-bottom:0}.reason:hover{background:#131d2f}
+.reason b{min-width:34px;text-align:center;font-size:17px}.reason small{display:block;color:var(--mut);font-size:12px}
+.reason .fix{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--acc);white-space:nowrap}
+@media(max-width:760px){.reason{flex-wrap:wrap}.reason>div{flex:1;min-width:0}.reason .fix{margin-left:46px;width:100%;white-space:normal}}
+.search{display:flex;gap:8px;margin-bottom:14px}.search input,.field,select,textarea{border:1px solid var(--line);border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;background:#0a111c;color:var(--ink);width:100%}
+.search input{flex:1;min-width:0}input::placeholder,textarea::placeholder{color:#5f6f86}
+.search button,.btn{border:0;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:800;padding:10px 16px;box-shadow:0 6px 18px #4f6bff33}
+.btn.ghost{background:#141d2e;color:var(--ink);box-shadow:none;border:1px solid var(--line)}.btn.green{background:linear-gradient(135deg,#10b981,#059669)}
+.hint{color:var(--mut);font-size:12.5px;margin:-6px 0 14px}.hint a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px;margin-bottom:12px}@media(max-width:760px){.summary{grid-template-columns:1fr 1fr}}
+.summary small{display:block;color:var(--mut);font-size:11.5px}.summary b{font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.filters button{border:1px solid var(--line);background:#0e1522;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#b8c4d6}.filters button.on{background:#e8edf4;color:#0b1220;border-color:#e8edf4}
+.ev{display:grid;grid-template-columns:96px 28px 1fr auto;gap:10px;align-items:start;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer}.ev:last-child{border-bottom:0}.ev:hover{background:#131d2f}
+.ev time{color:var(--mut);font-variant-numeric:tabular-nums;font-size:12.5px}.ev .i{font-size:16px}.ev small{display:block;color:var(--mut);font-size:12px}.who{font-weight:700;font-size:12.5px;color:#c9d3e1}
+.live .ev{grid-template-columns:72px 28px 160px 1fr auto}
+@media(max-width:760px){.ev,.live .ev{grid-template-columns:62px 22px 1fr auto}.live .ev .who{grid-column:3}.live .ev .what{grid-column:3}}
+.ev.new{animation:flash 1.2s ease}@keyframes flash{from{background:#23306a}}
+.pill{font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap}.p-ok{background:#0f3b2c;color:#6ee7b7}.p-warn{background:#3b2f0d;color:#fcd34d}.p-bad{background:#3d1519;color:#fca5a5}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:6px;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.25}}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:12.5px;color:#b8c4d6;gap:8px;flex-wrap:wrap}.toolbar button{border:1px solid var(--line);background:#0e1522;border-radius:10px;padding:5px 10px;font-weight:700}
+.sheet{position:fixed;inset:auto 0 0 0;max-width:720px;margin:0 auto;max-height:80vh;overflow:auto;background:#0f1726;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px #000a;padding:20px;transform:translateY(105%);transition:transform .25s;z-index:30}
+.sheet.open{transform:none}.sheet table{width:100%;border-collapse:collapse;font-size:13px}.sheet td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}.sheet td:first-child{color:var(--mut);width:38%}
+.x{float:right;border:0;background:#1a2438;border-radius:99px;width:32px;height:32px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer;background:#0b121e}.opt.on{border-color:var(--acc);background:#141d3a}.opt input{margin-top:3px}.opt small{display:block;color:var(--mut)}
+label.l{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#e8edf4;color:#0b1220;border-radius:12px;padding:10px 16px;font-weight:800;transition:transform .25s;z-index:40}.toast.on{transform:translateX(-50%)}
+.funnel .row{display:grid;grid-template-columns:140px 1fr 64px;gap:10px;align-items:center;margin:9px 0}.funnel .bar{height:24px;border-radius:8px;background:linear-gradient(90deg,var(--acc),var(--acc2))}.funnel small{color:var(--mut)}
+.list .li{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}.list .li:last-child{border-bottom:0}.list .li span{margin-left:auto}
+.note{background:#0d1830;border:1px solid #22305a;border-radius:14px;padding:11px 13px;font-size:12.5px;color:#c9d3e1;margin:12px 0}
+.pipe{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}@media(max-width:760px){.pipe{grid-template-columns:repeat(3,1fr)}}
+.st{border-radius:14px;padding:10px 8px;background:#0b121e;border:1px solid var(--line);text-align:center}.st b{display:block;font-size:21px}.st small{display:block;color:var(--mut);font-size:11px;line-height:1.25}.st .drop{font-size:11px;font-weight:800;color:var(--bad)}
+.st.okk{background:#0c2a20;border-color:#1f5a43}.st.okk b{color:var(--ok)}
+.health{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:760px){.health{grid-template-columns:1fr}}
+.svc{padding:16px}.svc .h{display:flex;align-items:center;gap:8px;font-weight:800}.svc .dot2{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor}.svc small{display:block;color:var(--mut)}
+.spark{display:flex;gap:2px;align-items:flex-end;height:28px;margin-top:10px}.spark i{flex:1;border-radius:2px;background:#2a3a55}
+.badge{font-size:11px;font-weight:900;border-radius:99px;padding:2px 9px}.b-g{background:#0f3b2c;color:#6ee7b7}.b-a{background:#3b2f0d;color:#fcd34d}.b-r{background:#3d1519;color:#fca5a5}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mini span{font-size:11.5px;background:#121b2b;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:#c9d3e1}
+textarea{min-height:64px}
+/* login + lock */
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(800px 500px at 50% -10%,#2b3487,transparent 60%),radial-gradient(600px 500px at 100% 100%,#5b2c7a55,transparent 60%),#05080e;padding:20px}
+.gate[hidden]{display:none}
+.login{width:100%;max-width:400px;background:linear-gradient(180deg,#111a2c,#0c1320);border:1px solid #24314a;border-radius:26px;padding:28px;box-shadow:0 30px 80px #000c;text-align:center}
+.login img{width:76px;height:76px;border-radius:22px;box-shadow:0 14px 40px #000a;margin-bottom:12px}
+.login h1{font-size:22px;margin:0}.login p{color:var(--mut);margin:6px 0 18px;font-size:13.5px}
+.login form{text-align:left}.login .btn{width:100%;padding:13px;margin-top:16px;font-size:15px}
+.login .err{color:var(--bad);font-size:13px;min-height:1.2em;margin-top:8px}
+.login .meta{display:flex;justify-content:center;gap:12px;margin-top:16px;color:#6f8099;font-size:11.5px}
+.code{display:flex;gap:8px;justify-content:center}.code input{width:44px;height:52px;text-align:center;font-size:22px;font-weight:800;padding:0;border-radius:12px}
+
+/* auto-collapsing sidebar (desktop): icons only, opens on hover, pin keeps it open */
+@media(min-width:861px){
+ .shell{grid-template-columns:76px 1fr}
+ aside{width:76px;overflow:hidden;transition:width .22s ease,box-shadow .22s;z-index:8}
+ aside:hover,.shell.pinned aside{width:250px;box-shadow:12px 0 40px #0008}
+ .shell.pinned{grid-template-columns:250px 1fr}
+ aside .lbl,aside .brand div,aside .me>.row>div,aside .sess,aside .lock span,aside .pin span{opacity:0;white-space:nowrap;transition:opacity .15s}
+ aside:hover .lbl,aside:hover .brand div,aside:hover .me>.row>div,aside:hover .sess,aside:hover .lock span,aside:hover .pin span,
+ .shell.pinned aside .lbl,.shell.pinned aside .brand div,.shell.pinned aside .me>.row>div,.shell.pinned aside .sess,.shell.pinned aside .lock span,.shell.pinned aside .pin span{opacity:1}
+ aside nav button{white-space:nowrap;position:relative}aside nav button .n{margin-left:auto}
+ .shell:not(.pinned) aside:not(:hover) nav button .n{position:absolute;margin:0;left:34px;top:4px;min-width:18px;padding:0 5px}
+ .lock,.pin{white-space:nowrap;overflow:hidden}
+ .shell:not(.pinned) aside:not(:hover) nav button{justify-content:center;padding:10px 0}
+ .shell:not(.pinned) aside:not(:hover) nav button .lbl{display:none}
+ .shell:not(.pinned) aside:not(:hover) .brand{justify-content:center}.shell:not(.pinned) aside:not(:hover) .brand div{display:none}
+ /* closed state: profile card becomes a centred avatar, lock and pin become centred icon buttons */
+ .shell:not(.pinned) aside:not(:hover) .me{border-color:transparent;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+ .shell:not(.pinned) aside:not(:hover) .me .row{justify-content:center;width:100%}
+ .shell:not(.pinned) aside:not(:hover) .me .row>div,.shell:not(.pinned) aside:not(:hover) .sess,
+ .shell:not(.pinned) aside:not(:hover) .lock span,.shell:not(.pinned) aside:not(:hover) .pin span{display:none}
+ .shell:not(.pinned) aside:not(:hover) .lock,.shell:not(.pinned) aside:not(:hover) .pin{width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;font-size:15px}
+}
+.pin{width:100%;margin-top:6px;border:1px solid var(--line);background:#0b111c;color:inherit;border-radius:10px;padding:7px;font-weight:700;font-size:12.5px;cursor:pointer}
+@media(max-width:860px){.pin{display:none}}
+</style><style>
+.qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:8px auto}.qr img{width:100%;height:100%}
+.secret{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:#0b121e;border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--mut);text-align:center}
+.status{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:6px}.status i{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block}.status.on i{background:#22c55e}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.matches .reason{cursor:pointer}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px}.kv span{color:var(--mut)}
+</style></head><body>
+<div class="gate" id="gate"><div class="login" id="loginBox"><img src="filgyb-icon.png" alt=""><h1>FilGyb Console</h1><p>Super Admin sign-in</p>
+ <form id="loginForm" autocomplete="on"><label class="l" for="user">Username</label><input class="field" id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+ <label class="l" for="pass">Password</label><input class="field" id="pass" name="password" type="password" autocomplete="current-password">
+ <button class="btn" type="submit">Continue</button><div class="err" id="err" role="alert"></div></form>
+ <form id="codeForm" hidden><div id="enroll" hidden><p style="margin:0 0 6px">First sign-in: scan this with your authenticator app (Google Authenticator, 1Password, Authy…).</p><div class="qr" id="qr"></div><div class="secret" id="secret"></div></div>
+ <label class="l" style="text-align:center">6-digit code from your authenticator app</label><div class="code"><input maxlength="1" inputmode="numeric" autocomplete="one-time-code" class="field"><input maxlength="1" inputmode="numeric" class="field"><input maxlength="1" inputmode="numeric" class="field"><input maxlength="1" inputmode="numeric" class="field"><input maxlength="1" inputmode="numeric" class="field"><input maxlength="1" inputmode="numeric" class="field"></div>
+ <button class="btn" type="submit">Sign in</button><div class="err" id="err2" role="alert"></div></form>
+ <div class="meta"><span>🔒 Encrypted</span><span>⏱ Locks after 15 min idle</span><span>🛡 2-step</span></div></div></div>
+<div class="shell"><aside><div class="brand"><img src="filgyb-icon.png" alt=""><div><b>FilGyb</b><small>Console</small></div></div>
+<nav><button data-tab="today" class="on"><span class="ic">🎯</span><span class="lbl">Needs you</span><span class="n" id="ncount">0</span></button><button data-tab="customer"><span class="ic">👤</span><span class="lbl">Customers</span></button><button data-tab="stats"><span class="ic">📈</span><span class="lbl">Stats</span></button><button data-tab="health"><span class="ic">🩺</span><span class="lbl">Health</span></button><button data-tab="live"><span class="ic">⚡</span><span class="lbl">Live</span></button></nav>
+<div class="me"><div class="row"><span class="av">BS</span><div><b>Basem Shoaib</b><span class="role">Super Admin</span></div></div>
+ <div class="sess"><span>Session ends in</span><b id="timer">15:00</b></div><button class="lock" id="lockNow">🔒<span> Lock now</span></button><button class="pin" id="pin">📌<span> Keep menu open</span></button></div></aside>
+<main><div class="pagehead"><div><h1 id="ptitle">Needs you</h1><small id="psub"></small></div><span class="status" id="conn"><i></i><span>Connecting…</span></span></div>
+<section id="today">
+ <div class="toolbar"><span>Window</span><span><button data-hours="24">24 hours</button> <button data-hours="168">7 days</button> <button data-hours="720">30 days</button></span></div>
+ <div class="g2">
+  <div class="card prio bank" style="grid-column:1/-1"><div class="head"><span style="font-size:22px">📩</span><div><h3 style="margin:0">Bank messages</h3><small style="color:#6b7788">Every message with a currency, step by step from the iPhone to a saved transaction</small></div><span class="big bad" id="bankTotal"></span></div>
+   <div class="pipe" id="pipe"></div><div id="bankReasons"></div></div>
+  <div class="card prio sub" style="grid-column:1/-1"><div class="head"><span style="font-size:22px">💳</span><div><h3 style="margin:0">Subscription issues</h3><small style="color:#6b7788" id="subSince"></small></div><span class="big warn" id="subTotal"></span></div><div id="subReasons"></div></div>
+  <div class="card list" style="grid-column:1/-1"><div class="pad" style="padding-bottom:4px"><h3>People who had problems</h3></div><div id="people"></div></div>
+ </div>
+ <div class="note">Bank message <b>text, amounts and sender names are never stored</b>. Only the step a message reached, the reason and the time. Events are kept 30 days.</div>
+</section>
+<section id="customer" hidden>
+ <div class="search"><input id="q" type="search" placeholder="Customer email (or part of it)" autocomplete="off"><button id="go">Search</button></div>
+ <div id="result"></div>
+</section>
+<section id="stats" hidden>
+ <div class="toolbar"><span id="statsNote">Real customers only (App Store purchases). TestFlight and Sandbox are counted separately.</span><span><button data-range="7">7 days</button> <button data-range="30">30 days</button> <button data-range="90">90 days</button></span></div>
+ <div class="g4" id="kpis"></div>
+ <div class="g2" style="margin-top:14px">
+  <div class="card pad"><h3>New accounts per day</h3><svg id="chart" viewBox="0 0 320 140" width="100%" height="150" role="img" aria-label="New accounts per day"></svg><small style="color:#6b7788" id="chartNote"></small></div>
+  <div class="card pad"><h3>From Apple (App Store Connect)</h3><div class="mini" id="apple"></div></div>
+ </div>
+ <div class="g2" style="margin-top:14px">
+  <div class="card list"><div class="pad" style="padding-bottom:4px"><h3>Ending in the next 7 days</h3></div><div id="ending"></div></div>
+  <div class="card list"><div class="pad" style="padding-bottom:4px"><h3>Ended: win them back</h3></div><div id="ended"></div></div>
+ </div>
+ <div class="card list" style="margin-top:14px"><div class="pad" style="padding-bottom:4px"><h3>Downloads by country</h3></div><div id="regions"></div></div>
+</section>
+<section id="health" hidden>
+ <div class="toolbar"><span>Is every part of FilGyb working? Last hour, and failures over 24 hours.</span><span class="badge b-g" id="overall">Checking…</span></div>
+ <div class="health" id="svcs"></div>
+ <div class="g2" style="margin-top:14px">
+  <div class="card pad"><h3>OpenAI use today</h3><div class="mini" id="ai"></div></div>
+  <div class="card pad"><h3>App builds in use (30 days)</h3><div class="mini" id="versions"></div></div>
+ </div>
+</section>
+<section id="live" hidden class="live">
+ <div class="toolbar"><span><span class="dot"></span>Live · new events appear instantly</span><button id="pause">Pause</button></div>
+ <div class="filters" id="lfilters"></div><div class="card" id="feed"></div>
+</section>
+</main></div>
+<div class="sheet" id="sheet"><button class="x" id="close" aria-label="Close">✕</button><div id="sbody"></div></div>
+<div class="toast" id="toast"></div>
+<script src="console.js"></script></body></html>
