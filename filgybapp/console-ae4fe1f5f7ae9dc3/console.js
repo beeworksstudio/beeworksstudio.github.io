@@ -130,8 +130,15 @@ lf.onsubmit = async e => {
       for (const f of totp) await call('/auth/v1/factors/' + f.id, { method: 'DELETE' }).catch(() => {});
       const made = await call('/auth/v1/factors', { body: { factor_type: 'totp', friendly_name: 'FilGyb Console', issuer: 'FilGyb Console' } });
       factor = made;
-      const img = new Image(); img.alt = 'Authenticator QR code'; img.src = made.totp.qr_code;
-      $('#qr').replaceChildren(img); $('#secret').textContent = 'Or type this key: ' + made.totp.secret;
+      // Supabase sends the QR as raw SVG text ("data:image/svg+xml;utf-8,<svg…>"); browsers only show it reliably when encoded.
+      const raw = String(made.totp.qr_code || ''), comma = raw.indexOf(',');
+      let svg = raw.trim().startsWith('<') ? raw : raw.slice(comma + 1);
+      if (!svg.trim().startsWith('<')) { try { svg = /;base64/.test(raw.slice(0, comma)) ? atob(svg) : decodeURIComponent(svg); } catch { /* keep as is */ } }
+      const img = new Image(); img.alt = 'Authenticator QR code'; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      img.onerror = () => { $('#qr').hidden = true; };
+      $('#qr').hidden = false; $('#qr').replaceChildren(img);
+      $('#secret').innerHTML = 'Can’t scan? In your authenticator app choose <b>Enter a setup key</b> and type:<br><b style="color:var(--ink);font-size:14px;letter-spacing:.06em">' +
+        esc(made.totp.secret.replace(/(.{4})/g, '$1 ').trim()) + '</b>';
     }
     lf.hidden = true; cf.hidden = false; codes[0].focus();
   } catch (err) { $('#err').textContent = err.message; save(null); }
