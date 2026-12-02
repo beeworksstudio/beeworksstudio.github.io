@@ -118,6 +118,14 @@ textarea{min-height:64px}
 .empty{padding:22px;text-align:center;color:var(--mut)}
 .matches .reason{cursor:pointer}
 .kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px}.kv span{color:var(--mut)}
+
+/* live list: fixed columns, long emails cut with … (full email on hover and in the details), and column titles */
+.live .ev,.live .evh{grid-template-columns:84px 28px minmax(140px,240px) minmax(0,1fr) 128px}
+.live .ev>*{min-width:0}.live .ev .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.live .ev .pill{justify-self:end;white-space:nowrap}
+.evh{display:grid;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);background:#0b121e;position:sticky;top:0;z-index:1}
+.evh span:last-child{text-align:right}
+@media(max-width:760px){.live .ev,.live .evh{grid-template-columns:62px 22px minmax(0,1fr) auto}.evh .h-who{display:none}.live .ev .who{grid-column:3}.live .ev .what{grid-column:3}}
 </style></head><body>
 <div class="gate" id="gate"><div class="login" id="loginBox"><img src="filgyb-icon.png" alt=""><h1>FilGyb Console</h1><p>Super Admin sign-in</p>
  <form id="loginForm" autocomplete="on"><label class="l" for="user">Username</label><input class="field" id="user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -174,4 +182,4 @@ textarea{min-height:64px}
 </main></div>
 <div class="sheet" id="sheet"><button class="x" id="close" aria-label="Close">✕</button><div id="sbody"></div></div>
 <div class="toast" id="toast"></div>
-<script src="console.js?v=2"></script></body></html>
+<script src="console.js?v=3"></script></body></html>

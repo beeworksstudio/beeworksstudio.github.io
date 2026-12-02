@@ -275,7 +275,7 @@ function row(e, live) {
   const [ic] = AREAS[e.area] || ['•'], [cl, lab] = PILL[e.outcome] || PILL.info;
   const el = document.createElement('div'); el.className = 'ev';
   const note = [fixFor(e), detailText(e.detail)].filter(Boolean).join(' · ');
-  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${note ? `<small>${esc(note)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
+  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who" title="${esc(e.email || '')}">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${note ? `<small>${esc(note)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
   el.onclick = () => openSheet(`<h3>${ic} ${esc(label(e))}</h3><div class="kv">${[['Customer', e.email || '—'], ['When', new Date(e.at).toLocaleString()], ['Area', AREAS[e.area]?.[1] || e.area], ['From', e.source],
     ['What to do', fixFor(e) || '—'], ['Details', detailText(e.detail) || '—'], ['App', e.app || '—'], ['iOS', e.os || '—'], ['Message ref', e.capture ? e.capture + '…' : '—'], ['Code', e.area + '.' + e.event]]
     .map(([k, v]) => `<span>${k}</span><div>${esc(v)}</div>`).join('')}</div>${live && e.email ? `<button class="btn ghost" style="margin-top:12px" data-open="${esc(e.email)}">Open customer ›</button>` : ''}`, true);
@@ -369,10 +369,10 @@ async function loadLive() {
   if (!$('#live').hidden) drawLive(items.length);
 }
 function drawLive(fresh = 0) {
-  const f = $('#feed'); f.innerHTML = '';
+  const f = $('#feed'); f.innerHTML = '<div class="evh"><span>Time</span><span></span><span class="h-who">Customer</span><span>What happened</span><span>Result</span></div>';
   feed.filter(e => liveFilter === 'all' || (liveFilter === 'problems' ? ['warn', 'fail'].includes(e.outcome) : e.area === liveFilter))
     .forEach((e, i) => { const r = row(e, true); if (i < fresh) r.classList.add('new'); f.appendChild(r); });
-  if (!f.children.length) f.innerHTML = '<div class="empty">Waiting for the first event…</div>';
+  if (f.children.length === 1) f.insertAdjacentHTML('beforeend', '<div class="empty">Waiting for the first event…</div>');
   $('#lfilters').innerHTML = ['all', 'problems', 'bank', 'subscription', 'account', 'voice', 'app'].map(k => `<button data-k="${k}" class="${k === liveFilter ? 'on' : ''}">${k === 'all' ? 'Everything' : k === 'problems' ? 'Only problems' : AREAS[k][0] + ' ' + AREAS[k][1]}</button>`).join('');
   document.querySelectorAll('#lfilters button').forEach(b => b.onclick = () => { liveFilter = b.dataset.k; drawLive(); });
 }
