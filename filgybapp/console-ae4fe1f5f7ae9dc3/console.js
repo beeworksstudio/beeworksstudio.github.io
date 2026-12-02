@@ -13,7 +13,7 @@ const ago = iso => { if (!iso) return '—'; const t = Date.parse(iso), a = Date
 const day = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
 // ---------- what each event means, in plain words ----------
-const AREAS = { bank: ['📩', 'Bank messages'], subscription: ['💳', 'Subscription'], account: ['🔐', 'Account'], voice: ['🎙️', 'Voice'], filo: ['🧠', 'Filo'], app: ['📱', 'App'], console: ['🛡', 'Console'], apple: ['🍎', 'Apple'] };
+const AREAS = { market: ['🥇', 'Prices'], openai: ['🤖', 'OpenAI'], supabase: ['⚡', 'Supabase'], bank: ['📩', 'Bank messages'], subscription: ['💳', 'Subscription'], account: ['🔐', 'Account'], voice: ['🎙️', 'Voice'], filo: ['🧠', 'Filo'], app: ['📱', 'App'], console: ['🛡', 'Console'], apple: ['🍎', 'Apple'] };
 const E = {
   'bank.shortcut_ran': ['Shortcut sent a bank message to FilGyb'],
   'bank.recorded': ['Shortcut result: saved automatically'],
@@ -35,7 +35,7 @@ const E = {
   'bank.openai_unsure': ["OpenAI wasn't sure: held for their review", 'They confirm it in Message review'],
   'bank.saved': ['Saved to their account ✓'],
   'bank.held_for_review': ['Held for their review', 'Usually card digits not matched to an account'],
-  'bank.waiting_retry': ['Reading failed; waiting to retry', 'Retries automatically'],
+  'bank.waiting_retry': ['Held on the iPhone, not sent yet', 'Usually: no plan, privacy consent not accepted, or no internet. Retries when FilGyb opens'],
   'bank.save_waiting': ['Read OK; waiting to save on the iPhone', 'Saves when they open FilGyb'],
   'bank.ignored_by_rule': ['Ignored by their own rules (digits or words)'],
   'bank.tracking_off': ['Tracking is off for that account or source', 'They turn tracking on for that account'],
@@ -78,6 +78,11 @@ const E = {
   'app.notifications_off': ['Notifications are off', 'They miss "needs review" alerts'],
   'console.sign_in_password_ok': ['Console: password accepted'],
   'console.sign_in_failed': ['Console: wrong username or password'],
+  'market.price_updated': ['Metal price refreshed'],
+  'market.price_failed': ['Metal price refresh failed', 'GoldAPI did not answer; the app shows the last saved price'],
+  'market.rates_updated': ['Exchange rates refreshed'],
+  'market.rates_failed': ['Exchange rates refresh failed', 'Retries in an hour; the app keeps the last saved rates'],
+  'supabase.alert_emailed': ['Alert emailed to hello@'],
 };
 const label = e => (E[e.area + '.' + e.event] ?? [e.event.replace(/_/g, ' ')])[0];
 const fixFor = e => (E[e.area + '.' + e.event] ?? [])[1];
@@ -356,7 +361,53 @@ async function loadHealth() {
   $('#overall').className = 'badge ' + { g: 'b-g', a: 'b-a', r: 'b-r' }[worst]; $('#overall').textContent = { g: 'All good', a: 'Some failures', r: 'Something is failing' }[worst];
   const o = h.openai;
   $('#ai').innerHTML = [`Bank reader ${o.bankToday} / ${o.bankLimit} today`, `Filo ${o.filoToday} today`, `OpenAI unavailable or limit hit (24 h): ${o.bankUnavailable24h}`].map(x => `<span>${esc(x)}</span>`).join('');
+  loadSupabase().catch(() => {});
   $('#versions').innerHTML = h.builds.map(b => `<span>build ${esc(b.app)} · ${b.people} ${b.people === 1 ? 'person' : 'people'}</span>`).join('') || '<span>No app sign-ins yet</span>';
+}
+
+// ---------- Services ----------
+const money = v => '$' + (Number(v) || 0).toFixed(2);
+const age = iso => { if (!iso) return '—'; const h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' days'; };
+const badge = (el, kind, text) => { el.className = 'badge ' + { g: 'b-g', a: 'b-a', r: 'b-r' }[kind]; el.textContent = text; };
+let serverServices = null;
+async function loadServices() {
+  const [db, ext] = await Promise.all([rpc('filgyb_console_services'), call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({}))]);
+  serverServices = ext;
+  const o = db.openai, ai = ext.openai || {};
+  $('#aiKpis').innerHTML = [['Spend today', ai.configured && !ai.error ? money(ai.today) : '—', 'from OpenAI'], ['This month', ai.configured && !ai.error ? money(ai.month) : '—', 'from OpenAI'],
+    ['Bank messages today', o.bankToday + ' / ' + o.bankLimit, 'daily limit'], ['Filo today', o.filoToday + ' / ' + o.filoLimit, 'daily limit']]
+    .map(([t, v, s]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div><small>${s}</small></div>`).join('');
+  const days = ai.days || [], max = Math.max(0.01, ...days.map(d => d.usd)), w = 320 / Math.max(1, days.length);
+  $('#aiChart').innerHTML = days.map((d, i) => `<rect x="${(i * w + 0.5).toFixed(1)}" y="${80 - d.usd / max * 72}" width="${Math.max(1, w - 1).toFixed(1)}" height="${d.usd / max * 72}" fill="#a26bff" rx="1.5"><title>${d.day}: ${money(d.usd)}</title></rect>`).join('') + '<line x1="0" y1="80" x2="320" y2="80" stroke="#2a3446"/>';
+  $('#aiModels').innerHTML = !ai.configured ? '<span>Add the OPENAI_ADMIN_KEY secret to see spend</span>' : ai.error ? `<span>OpenAI didn't answer the usage check (${esc(ai.error)}). Check the admin key.</span>`
+    : (ai.models || []).map(m => `<span>${esc(m.model)}: ${m.requests.toLocaleString()} requests · ${Math.round((m.input + m.output) / 1000).toLocaleString()}k tokens (30 days)</span>`).join('') || '<span>No requests in 30 days</span>';
+  badge($('#aiBadge'), o.failures24h > 5 ? 'r' : o.failures24h || o.bankToday > o.bankLimit * 0.8 ? 'a' : 'g', o.failures24h ? o.failures24h + ' failures in 24 h' : o.bankToday > o.bankLimit * 0.8 ? 'Near the daily limit' : 'Working');
+  const failing = db.metals.filter(m => m.failures > 0);
+  $('#metals').innerHTML = db.metals.map(m => `<div class="li">${esc(m.symbol === 'XAU' ? 'Gold' : m.symbol === 'XAG' ? 'Silver' : m.item)} ${esc(m.symbol && m.currency ? m.symbol + '→' + m.currency : '')}<span>${m.price != null ? '<b>' + Number(m.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + '</b> · ' : ''}updated ${age(m.fetchedAt)} ago${m.failures ? ` · <b class="bad">${m.failures} failed</b>` : ''}</span></div>`).join('') || '<div class="empty">No prices saved yet.</div>';
+  badge($('#metalBadge'), failing.length ? 'r' : 'g', failing.length ? failing.length + ' failing' : 'Working · ' + db.marketEvents24h.ok + ' refreshes in 24 h');
+  const r = db.rates;
+  $('#rates').innerHTML = r ? `<div class="li">Provider<span><b>${esc(r.provider || '—')}</b></span></div><div class="li">Last update<span>${age(r.updatedAt)} ago</span></div>` +
+    Object.entries(r.sample || {}).filter(([, v]) => v != null).map(([k, v]) => `<div class="li">1 USD → ${k}<span><b>${Number(v).toLocaleString(undefined, { maximumFractionDigits: 4 })}</b></span></div>`).join('') : '<div class="empty">No rates saved yet.</div>';
+  const fxDays = r?.updatedAt ? (Date.now() - Date.parse(r.updatedAt)) / 864e5 : 99;
+  badge($('#fxBadge'), db.marketEvents24h.failed ? 'r' : fxDays > 2 ? 'a' : 'g', db.marketEvents24h.failed ? 'Refresh failing' : fxDays > 2 ? 'Not refreshed for ' + Math.round(fxDays) + ' days' : 'Working');
+  return db;
+}
+
+async function loadSupabase() {
+  const t0 = performance.now(); const db = await rpc('filgyb_console_services'); const ms = Math.round(performance.now() - t0);
+  const ext = serverServices && serverServices.status ? serverServices : await call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({}));
+  serverServices = ext; const s = db.supabase, st = ext.status || {};
+  const pct = (a, b) => Math.round(a / b * 1000) / 10 + '%';
+  const jobsBad = s.jobs.filter(j => j.status && j.status !== 'succeeded');
+  $('#sb').innerHTML = [`Database answered in <b>${ms} ms</b>`, `Instant updates: <b>${joined ? 'connected' : 'reconnecting'}</b>`,
+    `Server failures (last hour): <b>${s.failsLastHour}</b> of ${s.eventsLastHour}`, `Database size: <b>${(s.dbBytes / 1048576).toFixed(1)} MB</b> of 500 MB (${pct(s.dbBytes, s.dbLimitBytes)})`,
+    `Active users (30 days): <b>${s.activeUsers30d}</b> of 50,000 free`, `Scheduled jobs: <b>${jobsBad.length ? jobsBad.length + ' failing' : 'all OK'}</b>`,
+    `Supabase status page: <b>${st.reachable ? esc(st.description || st.indicator) : 'not reachable'}</b>`].map(x => `<span>${x}</span>`).join('');
+  $('#sbIncidents').innerHTML = (st.affected || []).map(c => `<div class="reason"><b class="warn">!</b><div>${esc(c.name)}<small>${esc(c.status.replace(/_/g, ' '))}</small></div></div>`).join('') +
+    (st.incidents || []).map(i => `<div class="reason"><b class="warn">i</b><div>${esc(i.name)}<small>${esc(i.status)} · ${esc(i.impact)}</small></div></div>`).join('');
+  const bad = (st.affected || []).length || jobsBad.length || ms > 1500 || s.failsLastHour > 10, warn = ms > 600 || !joined || !st.reachable || s.dbBytes > s.dbLimitBytes * 0.8;
+  badge($('#sbBadge'), bad ? 'r' : warn ? 'a' : 'g', bad ? 'Problem' : warn ? 'Check' : 'Healthy');
+  $('#alerts').innerHTML = db.alerts.map(a => `<div class="li">⚠️ ${esc(a.title)}<span style="color:#6b7788">${ago(a.lastSent)}${a.times > 1 ? ' · ' + a.times + ' times' : ''}</span></div>`).join('') || '<div class="empty">No alerts in the last 7 days. ✓</div>';
 }
 
 // ---------- Live ----------
@@ -383,12 +434,13 @@ function openSheet(html, links) { $('#sbody').innerHTML = html; $('#sheet').clas
 function closeSheet() { $('#sheet').classList.remove('open'); }
 $('#close').onclick = closeSheet;
 const hello = () => { const h = new Date().getHours(); return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Basem.'; };
-const TITLES = { today: ['Needs you', () => hello() + ' Here’s what needs attention.'], customer: ['Customers', () => 'Search anyone by email to see everything that happened.'],
+const TITLES = { services: ['Services', () => 'OpenAI, metal prices and exchange rates.'], today: ['Needs you', () => hello() + ' Here’s what needs attention.'], customer: ['Customers', () => 'Search anyone by email to see everything that happened.'],
   stats: ['Stats', () => 'Accounts, plans, renewals and downloads.'], health: ['Health', () => 'Is every part of FilGyb working right now?'], live: ['Live', () => 'Everything happening across FilGyb, as it happens.'] };
 function tab(id) {
   $('#ptitle').textContent = TITLES[id][0]; $('#psub').textContent = TITLES[id][1]();
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === id));
-  ['today', 'customer', 'stats', 'health', 'live'].forEach(s => $('#' + s).hidden = s !== id);
+  ['today', 'customer', 'stats', 'services', 'health', 'live'].forEach(s => $('#' + s).hidden = s !== id);
+  if (id === 'services') loadServices().catch(showError);
   if (id === 'live') drawLive(); if (id === 'stats') loadStats().catch(showError); if (id === 'health') loadHealth().catch(showError); if (id === 'today') loadToday().catch(showError);
 }
 const showError = e => toast(/not_allowed/.test(e.message) ? 'Please sign in again.' : "Couldn't load: " + e.message);
