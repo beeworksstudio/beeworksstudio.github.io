@@ -31,3 +31,22 @@
 @keyframes as-shine{0%,55%{background-position:120% 0}100%{background-position:-120% 0}}
 @media (max-width:599px){.hero-store .as-badge,.lw-card .as-badge{min-height:62px;padding-inline:20px 26px}.hero-store .as-badge b,.lw-card .as-badge b{font-size:23px}}
 @media (prefers-reduced-motion:reduce){.hero-store .as-badge::before,.lw-card .as-badge::before,.hero-store .as-badge::after,.lw-card .as-badge::after{animation:none}.hero-store .as-badge:hover,.lw-card .as-badge:hover{transform:none}}
+/* Hero: three phones (Home in front, Filo and Wealth behind), Dec 2026. Mirrors on the Arabic page. */
+.hero-trio-wrap{overflow-x:clip;padding-bottom:8px}
+.hero-trio{position:relative;width:min(340px,62%);margin:0 auto}
+.hero-trio .hero-device{position:relative;z-index:2;width:100%!important;margin-inline:auto}
+.ht-side{position:absolute;z-index:1;top:9%;width:76%;height:auto;filter:drop-shadow(0 24px 48px #0009) brightness(.82);--ht-r:-8deg}
+.ht-a{inset-inline-start:-56%;rotate:var(--ht-r)}
+.ht-b{inset-inline-end:-56%;rotate:calc(var(--ht-r) * -1)}
+[dir=rtl] .ht-side{--ht-r:8deg}
+@media (prefers-reduced-motion:no-preference){
+  .ht-side{animation:ht-in .9s cubic-bezier(.2,.9,.25,1) .75s both}
+  .ht-a{--ht-from:40%}.ht-b{--ht-from:-40%}
+  [dir=rtl] .ht-a{--ht-from:-40%}[dir=rtl] .ht-b{--ht-from:40%}
+}
+@keyframes ht-in{from{opacity:0;translate:var(--ht-from) 4%}to{opacity:1;translate:0 0}}
+@media (max-width:599px){
+  .hero-trio{width:58%}
+  .ht-side{width:74%;top:10%}
+  .ht-a{inset-inline-start:-40%}.ht-b{inset-inline-end:-40%}
+}
