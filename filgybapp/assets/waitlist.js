@@ -48,8 +48,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function remember(res) {
     if (!res || !CODE_RE.test(res.code || '')) return false;
     store(localStorage, REF_CODE, res.code);
-    if (res.spot) store(localStorage, REF_SPOT, String(res.spot));
-    store(localStorage, REF_FRIENDS, String(res.friends || 0));
+    if (Number(res.spot) > 0) store(localStorage, REF_SPOT, String(Math.floor(Number(res.spot))));
+    store(localStorage, REF_FRIENDS, String(Math.floor(Number(res.friends)) || 0));
     return true;
   }
   function referral() {
@@ -147,8 +147,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!remember(res)) return;
         document.querySelectorAll('.ref-box').forEach((b) => {
           const s = b.querySelector('.ref-spot'), f = b.querySelector('.ref-friends');
-          if (res.spot) { s.innerHTML = T.refSpot(res.spot); s.hidden = false; }
-          if (res.friends) { f.textContent = T.refFriends(res.friends); f.hidden = false; }
+          const spot = Math.floor(Number(res.spot)); if (spot > 0) { s.innerHTML = T.refSpot(spot); s.hidden = false; }
+          const friends = Math.floor(Number(res.friends)); if (friends > 0) { f.textContent = T.refFriends(friends); f.hidden = false; }
         });
       }).catch(() => {});
     }

@@ -1,2 +1,12 @@
 ._*
 .DS_Store
+
+# Never commit keys, passwords or local settings
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+node_modules/

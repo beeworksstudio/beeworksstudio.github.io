@@ -1,6 +1,8 @@
 // FilGyb support console. Talks only to the FilGyb Supabase project. Holds no data itself:
 // everything loads after sign-in (password + authenticator code), and the server checks it is the console admin.
 'use strict';
+// Never run inside someone else's frame (GitHub Pages can't send X-Frame-Options / frame-ancestors).
+if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('framed'); }
 const PROJECT = 'https://vjiphtvjktvxxtemqiep.supabase.co';
 const KEY = 'sb_publishable_zj5HZQOm2kV-XIRouZofAA_H1YV4JBU'; // public app key (same one the app ships with)
 const IDLE = 15 * 60;
