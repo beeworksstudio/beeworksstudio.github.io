@@ -1,25 +1,28 @@
 // FilGyb launch week (Dec 2026): the "FilGyb is live" pop-up with a glitter burst, and the
-// launch-week section under the hero. Both show only for 7 days from LIVE_FROM, then disappear.
-// The pop-up shows once per visitor (remembered in this browser only; nothing is sent anywhere).
+// launch-week section under the hero. The section shows for 7 days from LIVE_FROM, then disappears.
+// The pop-up starts on LIVE_FROM with no end date (owner, 4 Dec 2026) and shows once per visitor
+// (remembered in this browser only; nothing is sent anywhere). To end it, set POP_DAYS to a number.
 //
 // LIVE_FROM: set to the day the website update is published (Riyadh date, YYYY-MM-DD).
 // Left empty, nothing shows on the real site (only on a local preview), so it can never get stuck on.
 (() => {
   const LIVE_FROM = '';
-  const DAYS = 7;
+  const DAYS = 7;          // launch-week section
+  const POP_DAYS = null;   // pop-up: null = no end date
   const SEEN = 'fg-live-pop-seen';
   const URL_AS = 'https://apps.apple.com/app/id6828795725';
 
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const forced = local && /[?&]live=1\b/.test(location.search);
-  const inWindow = () => {
+  const inWindow = (days) => {
     if (forced) return true;
     if (!LIVE_FROM) return local;
     const start = Date.parse(`${LIVE_FROM}T00:00:00+03:00`);
     const now = Date.now();
-    return Number.isFinite(start) && now >= start && now < start + DAYS * 864e5;
+    return Number.isFinite(start) && now >= start && (days == null || now < start + days * 864e5);
   };
-  if (!inWindow()) return;
+  const showSection = inWindow(DAYS), showPop = inWindow(POP_DAYS);
+  if (!showSection && !showPop) return;
 
   const ar = document.documentElement.lang === 'ar';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -111,6 +114,6 @@
     });
   }
 
-  const start = () => { section(); setTimeout(popup, 1200); };
+  const start = () => { if (showSection) section(); if (showPop) setTimeout(popup, 1200); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
