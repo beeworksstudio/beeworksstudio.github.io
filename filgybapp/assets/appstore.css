@@ -1,0 +1,14 @@
+/* App Store download button (launch, Dec 2026). Black pill in Apple's badge style. */
+.as-badge{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:8px 22px 8px 18px;border-radius:14px;background:#000;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.22);line-height:1.1;transition:transform .18s ease,box-shadow .18s ease}
+.as-badge:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.as-badge:focus-visible{outline:3px solid #6ea8ff;outline-offset:3px}
+.as-badge svg{flex:none}
+.as-badge span{display:flex;flex-direction:column;align-items:flex-start;text-align:start}
+.as-badge small{font-size:11px;font-weight:500;letter-spacing:.01em;opacity:.9}
+.as-badge b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.hero-store{margin:22px 0 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+.waitlist-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.f500-cta .as-badge,.quiz-join .as-badge{align-self:center;width:auto;max-width:max-content;margin-inline:auto}
+.f500-cta .as-badge{margin-top:14px}
+.quiz-join .as-badge{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.as-badge{transition:none}.as-badge:hover{transform:none}}

@@ -1,24 +1,18 @@
-// FilGyb regional prices (1 Dec 2026). Picks the visitor's region from the phone's time zone
+// FilGyb regional prices (4 Dec 2026, copied from App Store Connect). Picks the visitor's region from the phone's time zone
 // (nothing is sent anywhere), lets them change it, and fills every price on the page.
-// Edit prices here only. GCC values are converted from SAR with the fixed pegs and shown with "≈"
-// until the exact App Store prices are copied in.
+// Edit prices here only. The 1-week free trial is on the yearly plan only.
+// founding = year-one price with the waitlist offer code (first 500); null = no founding offer there.
 (() => {
   const R = {
-    SA: { cur: 'SAR', ar: 'ريال', en: 'Saudi Arabia', arName: 'السعودية', founding: 99, was: 179.99, annual: 179.99, monthly: 19.99 },
+    SA: { cur: 'SAR', ar: 'ريال', en: 'Saudi Arabia', arName: 'السعودية', founding: 99.99, was: 199.99, annual: 199.99, monthly: 19.99 },
     EG: { cur: 'EGP', ar: 'جنيه', en: 'Egypt', arName: 'مصر', founding: 899.99, was: 1299.99, annual: 1299.99, monthly: 149.99, instapay: false },
-    AE: { cur: 'AED', ar: 'درهم', en: 'United Arab Emirates', arName: 'الإمارات', fx: 0.9793 },
-    QA: { cur: 'QAR', ar: 'ريال قطري', en: 'Qatar', arName: 'قطر', fx: 0.9707 },
-    KW: { cur: 'KWD', ar: 'دينار كويتي', en: 'Kuwait', arName: 'الكويت', fx: 0.0819 },
-    BH: { cur: 'BHD', ar: 'دينار بحريني', en: 'Bahrain', arName: 'البحرين', fx: 0.1003 },
-    OM: { cur: 'OMR', ar: 'ريال عماني', en: 'Oman', arName: 'عُمان', fx: 0.1025 },
+    AE: { cur: 'AED', ar: 'درهم', en: 'United Arab Emirates', arName: 'الإمارات', founding: 99.99, was: 199.99, annual: 199.99, monthly: 19.99 },
+    QA: { cur: 'QAR', ar: 'ريال قطري', en: 'Qatar', arName: 'قطر', founding: 99.99, was: 199.99, annual: 199.99, monthly: 19.99 },
+    KW: { cur: 'USD', ar: 'دولار', en: 'Kuwait', arName: 'الكويت', founding: null, annual: 49.99, monthly: 4.99 },
+    BH: { cur: 'USD', ar: 'دولار', en: 'Bahrain', arName: 'البحرين', founding: null, annual: 49.99, monthly: 4.99 },
+    OM: { cur: 'USD', ar: 'دولار', en: 'Oman', arName: 'عُمان', founding: null, annual: 49.99, monthly: 4.99 },
     US: { cur: 'USD', ar: 'دولار', en: 'Other countries', arName: 'دول أخرى', founding: null, annual: 49.99, monthly: 4.99 },
   };
-  // GCC: converted from the Saudi prices (approximate until exact App Store prices are copied here).
-  for (const k of ['AE', 'QA', 'KW', 'BH', 'OM']) {
-    const r = R[k], s = R.SA, d = ['KWD', 'BHD', 'OMR'].includes(r.cur) ? 3 : 2;
-    const c = (v) => Math.round(v * r.fx * 10 ** d) / 10 ** d;
-    Object.assign(r, { founding: c(s.founding), was: c(s.was), annual: c(s.annual), monthly: c(s.monthly), approx: true, dp: d });
-  }
   const ZONES = { 'Asia/Riyadh': 'SA', 'Africa/Cairo': 'EG', 'Asia/Dubai': 'AE', 'Asia/Qatar': 'QA', 'Asia/Kuwait': 'KW', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM' };
   const KEY = 'fg-region';
   const ar = document.documentElement.lang === 'ar';
@@ -33,34 +27,36 @@
     return ar ? `${a}${n} ${r.ar}` : `${a}${r.cur} ${n}`;
   };
   const T = ar ? {
-    offerF: (r) => `أول 500 مشترك: السنة الأولى بـ <strong class="price-new">${fmt(r, r.founding)}</strong> بدل <s class="price-old">${fmt(r, r.was)}</s>.`,
-    offerS: (r) => `FilGyb Pro: <strong class="price-new">${fmt(r, r.annual)}</strong> سنويًا أو ${fmt(r, r.monthly)} شهريًا، مع تجربة مجانية لمدة أسبوع.`,
-    hF: 'احجز مكانك كمؤسس<br><span class="accent">بثلاث خطوات.</span>', hS: 'كن أول من يجرّبه<br><span class="accent">بثلاث خطوات.</span>',
-    eyeF: 'الأعضاء المؤسسون', eyeS: 'وصول مبكر',
+    offerF: (r) => `أول 500 في القائمة: السنة الأولى بـ <strong class="price-new">${fmt(r, r.founding)}</strong> بدل <s class="price-old">${fmt(r, r.was)}</s>.`,
+    offerS: (r) => `FilGyb Pro: <strong class="price-new">${fmt(r, r.annual)}</strong> سنويًا (مع أسبوع تجربة مجانية) أو ${fmt(r, r.monthly)} شهريًا.`,
+    hF: 'احصل على سعر المؤسسين<br><span class="accent">بثلاث خطوات.</span>', hS: 'ابدأ مع FilGyb<br><span class="accent">بثلاث خطوات.</span>',
+    eyeF: 'الأعضاء المؤسسون', eyeS: 'متوفر الآن',
     ringF: 'مكان للمؤسسين فقط', ringS: 'أيام تجربة مجانية',
-    s2F: 'أول ما ينزل FilGyb على App Store، أول 500 في القائمة يوصلهم كود شخصي.', s2S: 'نرسل لك أول ما يصير FilGyb متاح على App Store.',
-    s3hF: 'استخدم الكود', s3hS: 'ابدأ أسبوعك المجاني', s3pF: 'السنة الأولى من FilGyb Pro:', s3pS: 'بعدها FilGyb Pro:',
+    s2F: 'نرسل كود شخصي لأول 500 في القائمة بالإيميل.', s2S: 'نرسل لك نصائح وكل جديد في FilGyb، بدون إزعاج.',
+    s3hF: 'استخدمه في App Store', s3hS: 'ابدأ أسبوعك المجاني', s3pF: 'السنة الأولى من FilGyb Pro:', s3pS: 'بعدها FilGyb Pro:',
     tagS: (r) => `<strong class="price-new">${fmt(r, r.annual)}</strong><span class="f500-per">سنويًا · ${fmt(r, r.monthly)} شهريًا</span>`,
     faq: (r) => r.founding ? ` الأسعار في ${r.arName}: ${fmt(r, r.annual)} سنويًا أو ${fmt(r, r.monthly)} شهريًا، والسنة الأولى للمؤسسين ${fmt(r, r.founding)}.` : ` الأسعار: ${fmt(r, r.annual)} سنويًا أو ${fmt(r, r.monthly)} شهريًا.`,
-    popTF: 'كن من أول 500.', popTS: 'كن أول من يعرف.', popAF: (r) => `السنة الأولى بـ <b class="price-new">${fmt(r, r.founding)}</b>.`, popAS: () => 'تجربة مجانية لمدة أسبوع.',
+    popTF: 'كن من أول 500.', popTS: 'خلك على اطلاع.', popAF: (r) => `السنة الأولى بـ <b class="price-new">${fmt(r, r.founding)}</b>.`, popAS: () => 'أسبوع تجربة مجانية على الخطة السنوية.',
     popWF: (r) => `بدل <s class="price-old">${fmt(r, r.was)}</s>`, popWS: (r) => `${fmt(r, r.annual)} سنويًا · ${fmt(r, r.monthly)} شهريًا`,
-    popTextF: 'انضم لقائمة انتظار FilGyb. رسالة وحدة يوم الإطلاق، ومعها كودك.', popTextS: 'انضم لقائمة انتظار FilGyb. نرسل لك رسالة وحدة يوم الإطلاق.',
-    badgeF: 'أماكن المؤسسين محدودة', badgeS: 'قائمة الانتظار مفتوحة',
+    popTextF: 'انضم لقائمة FilGyb. نرسل لك كود المؤسسين بالإيميل.', popTextS: 'انضم لقائمة FilGyb لنصائح وكل جديد.',
+    badgeF: 'أماكن المؤسسين محدودة', badgeS: 'FilGyb متوفر على App Store',
+    btnF: 'أرسلوا لي الكود', btnS: 'خلني على اطلاع',
     final: 'السعر النهائي يظهر في App Store.', approx: 'تقريبي من سعر الريال.', label: 'الأسعار لـ',
   } : {
-    offerF: (r) => `First 500 get year one for <strong class="price-new">${fmt(r, r.founding)}</strong> instead of <s class="price-old">${fmt(r, r.was)}</s>.`,
-    offerS: (r) => `FilGyb Pro: <strong class="price-new">${fmt(r, r.annual)}</strong> a year or ${fmt(r, r.monthly)} a month, with a 1-week free trial.`,
-    hF: 'Get your founding spot<br><span class="accent">in 3 steps.</span>', hS: 'Be first on launch day<br><span class="accent">in 3 steps.</span>',
-    eyeF: 'FOUNDING MEMBERS', eyeS: 'EARLY ACCESS',
+    offerF: (r) => `First 500 on the list get year one for <strong class="price-new">${fmt(r, r.founding)}</strong> instead of <s class="price-old">${fmt(r, r.was)}</s>.`,
+    offerS: (r) => `FilGyb Pro: <strong class="price-new">${fmt(r, r.annual)}</strong> a year (with a 1-week free trial) or ${fmt(r, r.monthly)} a month.`,
+    hF: 'Get your founding price<br><span class="accent">in 3 steps.</span>', hS: 'Get started with FilGyb<br><span class="accent">in 3 steps.</span>',
+    eyeF: 'FOUNDING MEMBERS', eyeS: 'AVAILABLE NOW',
     ringF: 'founding spots in total', ringS: 'days free trial',
-    s2F: 'When FilGyb is on the App Store, the first 500 on the list get a personal code.', s2S: 'We email you the moment FilGyb is on the App Store.',
-    s3hF: 'Redeem your code', s3hS: 'Start your free week', s3pF: 'Year one of FilGyb Pro:', s3pS: 'Then FilGyb Pro:',
+    s2F: 'We email the first 500 on the list a personal code.', s2S: 'We email you tips and what’s new. No spam.',
+    s3hF: 'Redeem it in the App Store', s3hS: 'Start your free week', s3pF: 'Year one of FilGyb Pro:', s3pS: 'Then FilGyb Pro:',
     tagS: (r) => `<strong class="price-new">${fmt(r, r.annual)}</strong><span class="f500-per">a year · ${fmt(r, r.monthly)} a month</span>`,
     faq: (r) => r.founding ? ` Prices in ${r.en}: ${fmt(r, r.annual)} a year or ${fmt(r, r.monthly)} a month; founding members pay ${fmt(r, r.founding)} for year one.` : ` Prices: ${fmt(r, r.annual)} a year or ${fmt(r, r.monthly)} a month.`,
-    popTF: 'Be one of the first 500.', popTS: 'Be first to know.', popAF: (r) => `Year one for <b class="price-new">${fmt(r, r.founding)}</b>.`, popAS: () => '1-week free trial.',
+    popTF: 'Be one of the first 500.', popTS: 'Stay in the loop.', popAF: (r) => `Year one for <b class="price-new">${fmt(r, r.founding)}</b>.`, popAS: () => '1-week free trial on the yearly plan.',
     popWF: (r) => `Instead of <s class="price-old">${fmt(r, r.was)}</s>`, popWS: (r) => `${fmt(r, r.annual)} a year · ${fmt(r, r.monthly)} a month`,
-    popTextF: 'Join the FilGyb waitlist. One email at launch, with your founding-member code.', popTextS: 'Join the FilGyb waitlist. One email on launch day.',
-    badgeF: 'Founding spots are limited', badgeS: 'The waitlist is open',
+    popTextF: 'Join the FilGyb list. We email your founding-member code.', popTextS: 'Join the FilGyb list for tips and what’s new.',
+    badgeF: 'Founding spots are limited', badgeS: 'FilGyb is on the App Store',
+    btnF: 'Get my code', btnS: 'Keep me posted',
     final: 'Final price shown in the App Store.', approx: 'Approximate, converted from SAR.', label: 'Prices for',
   };
 
@@ -85,6 +81,7 @@
       const tag = steps[2].querySelector('.f500-tag');
       if (tag) tag.innerHTML = f ? `<s class="price-old">${fmt(r, r.was)}</s><strong class="price-new">${fmt(r, r.founding)}</strong>` : T.tagS(r);
     }
+    document.querySelectorAll('#launch .waitlist-form button[type=submit]').forEach((b) => { b.textContent = f ? T.btnF : T.btnS; });
     document.querySelectorAll('[data-price-faq]').forEach((el) => { el.textContent = T.faq(r); });
     document.querySelectorAll('.fg-price-note').forEach((el) => { el.textContent = (r.approx ? T.approx + ' ' : '') + T.final; });
     document.querySelectorAll('.fg-region select').forEach((s) => { s.value = c; });

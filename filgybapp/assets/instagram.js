@@ -5,8 +5,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const URL_IG = 'https://www.instagram.com/filgyb/';
   const ar = document.documentElement.lang === 'ar';
   const T = ar
-    ? { title: 'تابع رحلة FilGyb', sub: 'نصائح ولمحات وأخبار الإطلاق · ‎@filgyb', follow: 'تابع', close: 'إغلاق' }
-    : { title: 'Follow the journey', sub: 'Tips, peeks and launch news · @filgyb', follow: 'Follow', close: 'Close' };
+    ? { title: 'تابع رحلة FilGyb', sub: 'نصائح ولمحات وكل جديد · ‎@filgyb', follow: 'تابع', close: 'إغلاق' }
+    : { title: 'Follow the journey', sub: 'Tips, peeks and what’s new · @filgyb', follow: 'Follow', close: 'Close' };
   const ls = (k, v) => { try { if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return null; } };
   const ss = (k, v) => { try { if (v !== undefined) sessionStorage.setItem(k, v); return sessionStorage.getItem(k); } catch { return null; } };
   const track = (where) => { try { window.gtag && window.gtag('event', 'instagram_follow', { placement: where }); } catch {} };

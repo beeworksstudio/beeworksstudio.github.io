@@ -12,26 +12,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const ar = document.documentElement.lang === 'ar';
   const T = ar ? {
     bad: 'اكتب بريدًا إلكترونيًا صحيحًا.', sending: 'جارٍ الإرسال…',
-    doneTitle: 'أنت في القائمة 🎉', igLine: 'وشيء أخير — تابع FilGyb وهو يُبنى وشوف لمحات قبل الإطلاق.', igBtn: 'تابع @filgyb على إنستغرام', doneText: 'نرسل لك رسالة وحدة يوم الإطلاق، ومعها كود المؤسسين إذا كنت من أول 500.',
+    doneTitle: 'أنت في القائمة 🎉', igLine: 'وشيء أخير — تابع FilGyb لنصائح وكل جديد.', igBtn: 'تابع @filgyb على إنستغرام', doneText: 'إذا كنت من أول 500، نرسل لك كود المؤسسين بالإيميل. وFilGyb متوفر الآن على App Store.',
     mailTitle: 'خطوة أخيرة', mailText: 'اضغط الزر لإرسال طلب الانضمام من بريدك. إذا ما انفتح شيء، راسلنا على:',
     mailBtn: 'أرسل طلب الانضمام', copy: 'نسخ', copied: 'تم النسخ',
     subject: 'قائمة انتظار FilGyb', body: (e) => `أبغى أنضم لقائمة انتظار FilGyb وعرض الأعضاء المؤسسين.\nبريدي: ${e}`,
-    popTitle: 'كن من أول 500.', popAccent: 'السنة الأولى بـ <b class="price-new">99 ريال</b>.', popWas: 'بدل <s class="price-old">179.99 ريال</s>', popText: 'انضم لقائمة انتظار FilGyb. رسالة وحدة يوم الإطلاق، ومعها كودك.',
+    popTitle: 'كن من أول 500.', popAccent: 'السنة الأولى بـ <b class="price-new">99.99 ريال</b>.', popWas: 'بدل <s class="price-old">199.99 ريال</s>', popText: 'انضم لقائمة FilGyb. نرسل لك كود المؤسسين بالإيميل.',
     refTitle: 'تخطَّ الطابور 🚀', refSpot: (n) => `أنت رقم <b>#${n}</b> في القائمة`, refText: 'كل صديق ينضم من رابطك يقدّمك 10 أماكن. أول 500 لهم سعر المؤسسين.',
     refFriends: (n) => n === 1 ? 'انضم صديق واحد من رابطك' : `انضم ${n} أصدقاء من رابطك`, share: 'شارك الرابط', wa: 'واتساب',
     shareText: 'FilGyb يرتّب فلوسك كلها في تطبيق واحد. أول 500 في القائمة لهم سعر المؤسسين — انضم من رابطي:',
-    popBadge: 'أماكن المؤسسين محدودة', join: 'انضم لقائمة الانتظار', later: 'ليس الآن', close: 'إغلاق', label: 'البريد الإلكتروني', ph: 'بريدك الإلكتروني'
+    popBadge: 'أماكن المؤسسين محدودة', join: 'انضم للقائمة', later: 'ليس الآن', close: 'إغلاق', label: 'البريد الإلكتروني', ph: 'بريدك الإلكتروني'
   } : {
     bad: 'Enter a valid email address.', sending: 'Sending…',
-    doneTitle: 'You’re on the list 🎉', igLine: 'One more thing — watch FilGyb being built and get early peeks.', igBtn: 'Follow @filgyb on Instagram', doneText: 'We’ll email you once on launch day — with your founding code if you’re in the first 500.',
+    doneTitle: 'You’re on the list 🎉', igLine: 'One more thing — follow FilGyb for tips and what’s new.', igBtn: 'Follow @filgyb on Instagram', doneText: 'If you’re in the first 500, we’ll email your founding code. FilGyb is on the App Store now.',
     mailTitle: 'One last step', mailText: 'Tap below to send your request from your email. If nothing opens, write to us at:',
     mailBtn: 'Send my request', copy: 'Copy', copied: 'Copied',
     subject: 'FilGyb waitlist', body: (e) => `Please add me to the FilGyb waitlist and the founding-member offer.\nMy email: ${e}`,
-    popTitle: 'Be one of the first 500.', popAccent: 'Year one for <b class="price-new">SAR 99</b>.', popWas: 'Instead of <s class="price-old">SAR 179.99</s>', popText: 'Join the FilGyb waitlist. One email at launch, with your founding-member code.',
+    popTitle: 'Be one of the first 500.', popAccent: 'Year one for <b class="price-new">SAR 99.99</b>.', popWas: 'Instead of <s class="price-old">SAR 199.99</s>', popText: 'Join the FilGyb list. We email your founding-member code.',
     refTitle: 'Skip the line 🚀', refSpot: (n) => `You’re <b>#${n}</b> on the list`, refText: 'Each friend who joins with your link moves you up 10 spots. The first 500 get the founding price.',
     refFriends: (n) => n === 1 ? '1 friend joined with your link' : `${n} friends joined with your link`, share: 'Share link', wa: 'WhatsApp',
     shareText: 'FilGyb organizes all your money in one app. The first 500 on the list get a founding price — join with my link:',
-    popBadge: 'Founding spots are limited', join: 'Join the waitlist', later: 'Not now', close: 'Close', label: 'Email address', ph: 'Your email'
+    popBadge: 'Founding spots are limited', join: 'Join the list', later: 'Not now', close: 'Close', label: 'Email address', ph: 'Your email'
   };
   if (window.FG_POP) Object.assign(T, window.FG_POP); // regional wording and prices
   const JOINED = 'fg-waitlist-joined', SEEN = 'fg-waitlist-popup-seen';
