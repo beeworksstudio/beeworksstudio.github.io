@@ -86,10 +86,47 @@ const E = {
   'market.rates_failed': ['Exchange rates refresh failed', 'Retries in an hour; the app keeps the last saved rates'],
   'supabase.alert_emailed': ['Alert emailed to hello@'],
 };
-const label = e => (E[e.area + '.' + e.event] ?? [e.event.replace(/_/g, ' ')])[0];
-const fixFor = e => (E[e.area + '.' + e.event] ?? [])[1];
+// ---------- why it failed, and who can fix it ----------
+// Who: you = you can fix it yourself · claude = a FilGyb server bug, send it to Claude · wait = fixes itself · them = the customer does something.
+const WHO = { you: ['b-a', '🛠 You can fix'], claude: ['b-r', '🤖 Ask Claude'], wait: ['b-g', '⏳ Fixes itself'], them: ['b-a', '👤 Customer action'] };
+const ASK_CLAUDE = 'Send Claude the Code and the time shown here';
+// Exact reasons the server now records (detail.reason): [why, who, what to do].
+const WHY = {
+  allowance_check_failed: ["FilGyb's server couldn't run its allowance check. This is a FilGyb server bug, not OpenAI", 'claude', ASK_CLAUDE + '; their messages wait safely on the iPhone'],
+  analysis_not_configured: ['A server setting or key is missing in Supabase', 'claude', ASK_CLAUDE],
+  analysis_temporarily_unavailable: ['Network hiccup, or OpenAI took longer than 20 seconds', 'wait', 'Nothing; the app retries. If it keeps happening, check the Health tab'],
+  analysis_provider_key_invalid: ['OpenAI rejected the key (deleted, changed or expired)', 'you', 'platform.openai.com → API keys → create a key, then Supabase → Edge Functions → Secrets → OPENAI_API_KEY'],
+  analysis_provider_billing_required: ['OpenAI credit or monthly budget is used up', 'you', 'platform.openai.com → Billing → add credit or raise the monthly limit'],
+  analysis_limit: ['This person reached their daily limit (50 messages)', 'wait', 'Nothing; it resets at 3 am Riyadh'],
+  analysis_incomplete: ["OpenAI's answer was cut off", 'wait', 'Nothing; the app retries'],
+  analysis_invalid: ["OpenAI's answer wasn't in the right shape", 'wait', 'Nothing; the app retries. Many in a row: ' + ASK_CLAUDE],
+};
+const whyFor = e => {
+  const r = e.detail?.reason; if (!r) return null; if (WHY[r]) return WHY[r];
+  const m = /^analysis_provider_(\d{3})_(\w+)$/.exec(r);
+  if (m && m[1] === '429') return ['OpenAI is busy (too many requests per minute)', 'wait', 'Nothing; the app retries in a minute'];
+  if (m && m[1] >= '500') return ['OpenAI is having an outage (error ' + m[1] + ')', 'wait', 'Nothing; check status.openai.com if it lasts'];
+  if (m) return ['OpenAI refused the request (' + m[1] + ' ' + m[2].replace(/_/g, ' ') + '). FilGyb sent something OpenAI no longer accepts', 'claude', ASK_CLAUDE];
+  return ['Server reason: ' + r.replace(/_/g, ' '), 'claude', ASK_CLAUDE];
+};
+// Who fixes events that carry no reason.
+const WHO_FOR = { 'bank.signed_out': 'them', 'bank.no_consent': 'them', 'bank.invalid_input': 'them', 'bank.storage_full': 'them', 'bank.background_failed': 'them',
+  'bank.tracking_off': 'them', 'bank.held_for_review': 'them', 'bank.openai_unsure': 'them', 'bank.save_waiting': 'them', 'bank.waiting_retry': 'wait', 'bank.limit_user': 'wait', 'bank.limit_reached': 'wait',
+  'bank.limit_project': 'you', 'bank.openai_unreadable': 'wait', 'voice.mic_denied': 'them', 'voice.offline': 'them', 'voice.unclear': 'them', 'voice.analysis_failed': 'claude', 'app.notifications_off': 'them',
+  'subscription.other_account': 'them', 'subscription.apple_updating': 'wait', 'subscription.apple_unavailable': 'wait', 'subscription.purchase_unverifiable': 'them',
+  'subscription.purchase_failed': 'them', 'subscription.restore_failed': 'them', 'market.rates_failed': 'wait' };
+const whoFor = e => { const w = whyFor(e); return w ? w[1] : ['warn', 'fail'].includes(e.outcome) ? WHO_FOR[e.area + '.' + e.event] : undefined; };
+const whoBadge = e => { const w = WHO[whoFor(e)]; return w ? ` <span class="badge ${w[0]}">${w[1]}</span>` : ''; };
+const label = e => {
+  // Server-side faults used to read as "OpenAI didn't answer"; name them for what they are.
+  if (e.area === 'bank' && e.event === 'openai_unavailable' && whoFor(e) === 'claude') return 'FilGyb server problem: bank message not read';
+  if (e.detail?.reason === 'analysis_provider_key_invalid') return 'OpenAI key rejected: bank message not read';
+  if (e.detail?.reason === 'analysis_provider_billing_required') return 'OpenAI credit used up: bank message not read';
+  return (E[e.area + '.' + e.event] ?? [e.event.replace(/_/g, ' ')])[0];
+};
+const fixFor = e => whyFor(e)?.[2] ?? (E[e.area + '.' + e.event] ?? [])[1];
 const PILL = { ok: ['p-ok', 'OK'], info: ['p-ok', 'Info'], warn: ['p-warn', 'Needs attention'], fail: ['p-bad', 'Failed'] };
-const detailText = d => Object.entries(d ?? {}).filter(([k]) => k !== 'ms').map(([k, v]) => k + ': ' + v).join(' · ');
+const detailText = d => Object.entries(d ?? {}).filter(([k]) => !['ms', 'reason'].includes(k)).map(([k, v]) => k + ': ' + v).join(' · ');
 
 // ---------- session ----------
 let S = JSON.parse(sessionStorage.getItem('fg-console') || 'null');
@@ -386,10 +423,13 @@ const guessReply = c => { const recent = c.timeline.filter(e => ['warn', 'fail']
 function row(e, live) {
   const [ic] = AREAS[e.area] || ['•'], [cl, lab] = PILL[e.outcome] || PILL.info;
   const el = document.createElement('div'); el.className = 'ev';
-  const note = [fixFor(e), detailText(e.detail)].filter(Boolean).join(' · ');
-  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who" title="${esc(e.email || '')}">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${e.times > 1 ? ` <b class="warn">×${e.times}</b>` : ''}${note ? `<small>${esc(note)}</small>` : ''}${e.times > 1 ? `<small>from ${ago(e.firstAt)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
+  const why = whyFor(e);
+  const note = [why ? 'Why: ' + why[0] : null, fixFor(e), detailText(e.detail)].filter(Boolean).join(' · ');
+  el.innerHTML = `<time>${live ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ago(e.at)}</time><span class="i">${ic}</span>${live ? `<span class="who" title="${esc(e.email || '')}">${esc(e.email || '—')}</span>` : ''}<div class="what">${esc(label(e))}${e.times > 1 ? ` <b class="warn">×${e.times}</b>` : ''}${whoBadge(e)}${note ? `<small>${esc(note)}</small>` : ''}${e.times > 1 ? `<small>from ${ago(e.firstAt)}</small>` : ''}</div><span class="pill ${cl}">${lab}</span>`;
+  const who = WHO[whoFor(e)];
   el.onclick = () => openSheet(`<h3>${ic} ${esc(label(e))}</h3><div class="kv">${[['Customer', e.email || '—'], ['When', new Date(e.at).toLocaleString()], ['Area', AREAS[e.area]?.[1] || e.area], ['From', e.source],
-    ['What to do', fixFor(e) || '—'], ['Details', detailText(e.detail) || '—'], ['App', e.app || '—'], ['iOS', e.os || '—'], ['Message ref', e.capture ? e.capture + '…' : '—'], ['Code', e.area + '.' + e.event]]
+    ['Why', why ? why[0] : ['warn', 'fail'].includes(e.outcome) ? 'No exact reason recorded (older app build or older server version)' : '—'], ['Who can fix it', who ? who[1] : '—'],
+    ['What to do', fixFor(e) || '—'], ['Details', detailText(e.detail) || '—'], ['App', e.app || '—'], ['iOS', e.os || '—'], ['Message ref', e.capture ? e.capture + '…' : '—'], ['Code', e.area + '.' + e.event + (e.detail?.reason ? ' · ' + e.detail.reason : '')]]
     .map(([k, v]) => `<span>${k}</span><div>${esc(v)}</div>`).join('')}</div>${live && e.email ? `<button class="btn ghost" style="margin-top:12px" data-open="${esc(e.email)}">Open customer ›</button>` : ''}`, true);
   return el;
 }
