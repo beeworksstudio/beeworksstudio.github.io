@@ -13,6 +13,9 @@
     OM: { cur: 'USD', ar: 'دولار', en: 'Oman', arName: 'عُمان', founding: null, annual: 49.99, monthly: 4.99 },
     US: { cur: 'USD', ar: 'دولار', en: 'Other countries', arName: 'دول أخرى', founding: null, annual: 49.99, monthly: 4.99 },
   };
+  // The founding list closed at launch (owner, 4 Dec 2026): show regular prices only.
+  // Founding amounts stay above for the offer codes sent to people already on the list.
+  const LIST_OPEN = false;
   const ZONES = { 'Asia/Riyadh': 'SA', 'Africa/Cairo': 'EG', 'Asia/Dubai': 'AE', 'Asia/Qatar': 'QA', 'Asia/Kuwait': 'KW', 'Asia/Bahrain': 'BH', 'Asia/Muscat': 'OM' };
   const KEY = 'fg-region';
   const ar = document.documentElement.lang === 'ar';
@@ -61,16 +64,14 @@
   };
 
   // The pop-up (waitlist.js) reads these when it builds itself.
-  window.FG_POP = (() => { const r = R[code], f = !!r.founding; return {
+  window.FG_POP = (() => { const r = R[code], f = LIST_OPEN && !!r.founding; return {
     popTitle: f ? T.popTF : T.popTS, popAccent: f ? T.popAF(r) : T.popAS(r), popWas: f ? T.popWF(r) : T.popWS(r),
     popText: f ? T.popTextF : T.popTextS, popBadge: f ? T.badgeF : T.badgeS }; })();
 
   function apply(c) {
-    code = c; const r = R[c], f = !!r.founding;
+    code = c; const r = R[c], f = LIST_OPEN && !!r.founding;
     const set = (sel, html) => document.querySelectorAll(sel).forEach((el) => { el.innerHTML = html; });
     set('.waitlist-offer', f ? T.offerF(r) : T.offerS(r));
-    set('#launch .eyebrow', f ? T.eyeF : T.eyeS);
-    set('#launch h2', f ? T.hF : T.hS);
     const ring = document.querySelector('.f500-count');
     if (ring) { const b = ring.querySelector('b'); b.dataset.target = f ? '500' : '7'; b.textContent = b.dataset.target; ring.querySelector('span').textContent = f ? T.ringF : T.ringS; }
     const steps = document.querySelectorAll('.f500-step');

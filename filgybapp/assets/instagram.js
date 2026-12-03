@@ -36,8 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   let shown = false, timer = null, lastPopClose = 0;
-  document.querySelector('dialog.waitlist-pop')?.addEventListener('close', () => { lastPopClose = Date.now(); });
-  const popOpen = () => !!document.querySelector('dialog.waitlist-pop[open]');
+  document.querySelector('dialog.waitlist-pop, dialog.live-pop')?.addEventListener('close', () => { lastPopClose = Date.now(); });
+  const popOpen = () => !!document.querySelector('dialog.waitlist-pop[open], dialog.live-pop[open]');
   const show = () => {
     if (shown || ls('fg-ig-followed') === '1') return;
     if (popOpen()) { waitForPop(); return; }
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   // If the waitlist pop-up is open, wait until it closes, then give the visitor 20 seconds.
   const waitForPop = () => {
-    const pop = document.querySelector('dialog.waitlist-pop');
+    const pop = document.querySelector('dialog.waitlist-pop[open], dialog.live-pop[open]');
     if (!pop) return;
     pop.addEventListener('close', () => { clearTimeout(timer); timer = setTimeout(show, 20000); }, { once: true });
   };

@@ -12,3 +12,7 @@
 .f500-cta .as-badge{margin-top:14px}
 .quiz-join .as-badge{margin-top:14px}
 @media (prefers-reduced-motion:reduce){.as-badge{transition:none}.as-badge:hover{transform:none}}
+/* Founding list closed at launch (Dec 2026). */
+.list-closed .lc-card{max-width:640px;margin:0 auto;text-align:center;padding:40px 24px;border-radius:24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+.list-closed .lc-card h2{margin:10px 0 12px}
+.list-closed .lc-card p:last-child{margin:0;color:#a9b6c8}
