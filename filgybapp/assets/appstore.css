@@ -32,7 +32,9 @@
 @media (max-width:599px){.hero-store .as-badge,.lw-card .as-badge{min-height:62px;padding-inline:20px 26px}.hero-store .as-badge b,.lw-card .as-badge b{font-size:23px}}
 @media (prefers-reduced-motion:reduce){.hero-store .as-badge::before,.lw-card .as-badge::before,.hero-store .as-badge::after,.lw-card .as-badge::after{animation:none}.hero-store .as-badge:hover,.lw-card .as-badge:hover{transform:none}}
 /* Hero: three phones (Home in front, Filo and Wealth behind), Dec 2026. Mirrors on the Arabic page. */
-.hero-trio-wrap{overflow-x:clip;padding-bottom:8px}
+/* Clip the side phones at the full-width hero, not at the phone wrapper: iOS Safari drew a faint hard-edged box at the wrapper bounds. */
+.launch-teaser{overflow-x:clip}
+.hero-trio-wrap{padding-bottom:8px}
 .hero-trio{position:relative;width:min(340px,62%);margin:0 auto}
 .hero-trio .hero-device{position:relative;z-index:2;width:100%!important;margin-inline:auto}
 .ht-side{position:absolute;z-index:1;top:9%;width:76%;height:auto;filter:drop-shadow(0 24px 48px #0009) brightness(.82);--ht-r:-8deg}
