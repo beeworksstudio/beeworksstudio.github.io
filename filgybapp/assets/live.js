@@ -6,7 +6,7 @@
 // LIVE_FROM: set to the day the website update is published (Riyadh date, YYYY-MM-DD).
 // Left empty, nothing shows on the real site (only on a local preview), so it can never get stuck on.
 (() => {
-  const LIVE_FROM = '';
+  const LIVE_FROM = '2026-12-07';
   const DAYS = 7;          // launch-week section
   const POP_DAYS = null;   // pop-up: null = no end date
   const SEEN = 'fg-live-pop-seen';
