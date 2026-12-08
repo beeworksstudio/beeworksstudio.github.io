@@ -203,7 +203,7 @@ async function lock(msg) {
   const had = S; signedIn = false; save(null); closeSocket();
   if (had) fetch(PROJECT + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + had.access } }).catch(() => {});
   gate.hidden = false; lf.hidden = false; cf.hidden = true; codes.forEach(c => c.value = ''); $('#idleWarn').hidden = true; closeSheet();
-  sessionStorage.removeItem(IDLE_KEY); feed = []; lastID = 0; current = null; lastOverview = null; lastStats = null; lastCosts = [];
+  sessionStorage.removeItem(IDLE_KEY); extrasAt = 0; feed = []; lastID = 0; current = null; lastOverview = null; lastStats = null; lastCosts = [];
   // Clear everything the console drew, so nothing stays on screen behind the lock.
   $('#err').textContent = msg || '';
   ['since', 'tSvc', 'tSub', 'tMoney', 'tMoneyNote', 'tBank', 'aiSpend', 'aiOf', 'aiToday', 'aiDays', 'aiTop', 'pipe', 'bankReasons', 'subReasons', 'otherReasons', 'bankTotal', 'subTotal', 'otherTotal',
@@ -216,9 +216,9 @@ $('#lockNow').onclick = () => lock('Locked. Sign in again to continue.');
 // Idle lock: remember the time of the last real action and compare with the clock. Background tabs slow timers down,
 // so we never count down; we check the real time every few seconds and the moment the tab comes back. Mouse movement doesn't count.
 const WARN = 60, IDLE_KEY = 'fg-console-active';
-const touch = () => { if (!signedIn) return; lastActive = Date.now(); sessionStorage.setItem(IDLE_KEY, String(lastActive)); $('#idleWarn').hidden = true; };
+const touch = e => { if (!signedIn || e?.target?.closest?.('#idleWarn')) return; lastActive = Date.now(); sessionStorage.setItem(IDLE_KEY, String(lastActive)); $('#idleWarn').hidden = true; };
+// Only things a person does count. Not 'scroll' (the page can scroll itself) and not mouse moves.
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
-addEventListener('scroll', touch, { passive: true, capture: true });
 function idleCheck() {
   if (!signedIn) return;
   left = Math.max(0, IDLE - Math.floor((Date.now() - lastActive) / 1000));
@@ -228,7 +228,7 @@ function idleCheck() {
 }
 setInterval(idleCheck, 1000);
 ['visibilitychange', 'focus', 'pageshow'].forEach(ev => addEventListener(ev, idleCheck));
-$('#stay').onclick = touch;
+$('#stay').onclick = () => touch();
 $('#lockNow2').onclick = () => { $('#idleWarn').hidden = true; lock('Locked. Sign in again to continue.'); };
 
 // ---------- instant updates (private Realtime channel; the server only lets the console admin join) ----------

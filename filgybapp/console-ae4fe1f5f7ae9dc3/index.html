@@ -122,6 +122,7 @@ textarea{min-height:64px}
 #handled details{padding:12px 14px}#handled summary{cursor:pointer;font-weight:800}
 #fixed a,[data-fixed]{color:var(--accent);cursor:pointer;font-weight:700}
 .muted{color:var(--mut)}
+.reason>b:not([class]){background:none;min-width:22px;font-size:16px}
 .g3 .reason{flex-wrap:wrap}.g3 .reason .fix{flex-basis:100%;margin-left:38px;white-space:normal;align-self:auto}
 #people .li{display:block}#people .li>span:last-child{display:block;text-align:left;margin:2px 0 0 22px}
 #aiTop{white-space:pre-line}
@@ -211,7 +212,7 @@ textarea{min-height:64px}
    <div class="row"><svg viewBox="0 0 90 90" width="86" height="86" aria-hidden="true"><circle cx="45" cy="45" r="36" fill="none" stroke="rgba(17,24,32,.1)" stroke-width="8"/><circle class="ring" id="aiRing" cx="45" cy="45" r="36" fill="none" stroke="#2E5380" stroke-width="8" stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 45 45)"/><text id="aiPct" x="45" y="50" text-anchor="middle" font-size="15" font-weight="800" fill="#111820">—</text></svg>
     <div><span class="amt" id="aiSpend">—</span><div class="sub" id="aiOf"></div><div class="sub" id="aiToday"></div></div></div>
    <svg id="aiDays" viewBox="0 0 220 34" width="100%" height="34" role="img" aria-label="AI spend per day" style="margin-top:6px"></svg>
-   <div class="li" style="display:block"><small class="muted">Top users this month (anonymous)</small><div id="aiTop" style="font-size:12px"></div></div></div>
+   <div class="li" style="display:block"><small class="muted">Top users, last 30 days (anonymous)</small><div id="aiTop" style="font-size:12px"></div></div></div>
  </div>
  <div class="g3" style="margin-top:14px">
   <div class="card"><div class="boxhead"><span class="ico"><svg><use href="#i-card"/></svg></span><h3>Money · last 7 days</h3></div><div class="boxbody"><div class="tiles" id="tMoney"></div><small class="muted" id="tMoneyNote" style="display:block;margin-top:8px"></small></div></div>
