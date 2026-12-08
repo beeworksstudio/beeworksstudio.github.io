@@ -150,7 +150,7 @@ async function refresh() {
 
 // ---------- sign-in ----------
 const gate = $('#gate'), lf = $('#loginForm'), cf = $('#codeForm'), codes = [...cf.querySelectorAll('.code input')];
-let factor = null, left = IDLE, signedIn = false;
+let factor = null, left = IDLE, signedIn = false, lastActive = Date.now();
 codes.forEach((c, i) => {
   c.addEventListener('input', () => { c.value = c.value.replace(/\D/g, '').slice(-1); if (c.value && codes[i + 1]) codes[i + 1].focus(); });
   c.addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (t.length === 6) { e.preventDefault(); t.split('').forEach((d, j) => codes[j].value = d); cf.requestSubmit(); } });
@@ -181,7 +181,7 @@ lf.onsubmit = async e => {
       const img = new Image(); img.alt = 'Authenticator QR code'; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       img.onerror = () => { $('#qr').hidden = true; };
       $('#qr').hidden = false; $('#qr').replaceChildren(img);
-      $('#secret').innerHTML = 'Can’t scan? In your authenticator app choose <b>Enter a setup key</b> and type:<br><b style="color:var(--ink);font-size:14px;letter-spacing:.06em">' +
+      $('#secret').innerHTML = 'Can’t scan? In your authenticator app choose <b>Enter a setup key</b> and type:<br><b style="font-size:14px;letter-spacing:.06em">' +
         esc(made.totp.secret.replace(/(.{4})/g, '$1 ').trim()) + '</b>';
     }
     lf.hidden = true; cf.hidden = false; codes[0].focus();
@@ -202,17 +202,34 @@ cf.onsubmit = async e => {
 async function lock(msg) {
   const had = S; signedIn = false; save(null); closeSocket();
   if (had) fetch(PROJECT + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + had.access } }).catch(() => {});
-  gate.hidden = false; lf.hidden = false; cf.hidden = true; codes.forEach(c => c.value = '');
-  $('#err').textContent = msg || ''; document.querySelectorAll('main section [id]').forEach(el => { if (['pipe', 'bankReasons', 'subReasons', 'people', 'result', 'feed', 'kpis', 'ending', 'ended'].includes(el.id)) el.innerHTML = ''; });
+  gate.hidden = false; lf.hidden = false; cf.hidden = true; codes.forEach(c => c.value = ''); $('#idleWarn').hidden = true; closeSheet();
+  sessionStorage.removeItem(IDLE_KEY); feed = []; lastID = 0; current = null; lastOverview = null; lastStats = null; lastCosts = [];
+  // Clear everything the console drew, so nothing stays on screen behind the lock.
+  $('#err').textContent = msg || '';
+  ['since', 'tSvc', 'tSub', 'tMoney', 'tMoneyNote', 'tBank', 'aiSpend', 'aiOf', 'aiToday', 'aiDays', 'aiTop', 'pipe', 'bankReasons', 'subReasons', 'otherReasons', 'bankTotal', 'subTotal', 'otherTotal',
+   'people', 'fixed', 'handled', 'result', 'feed', 'kpis', 'chart', 'chartNote', 'apple', 'ending', 'ended', 'regions', 'aiKpis', 'aiChart', 'aiModels', 'metals', 'rates', 'costs', 'sb', 'sbIncidents', 'svcs', 'ai', 'versions', 'alerts', 'sbody']
+    .forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = ''; delete el.dataset.html; } });
+  $('#q').value = ''; $('#tHead').textContent = 'Checking every part of FilGyb…'; $('#aiPct').textContent = '—'; $('#aiRing').style.strokeDashoffset = '226.2';
   $('#user').focus();
 }
 $('#lockNow').onclick = () => lock('Locked. Sign in again to continue.');
-['click', 'keydown', 'scroll', 'touchstart', 'mousemove'].forEach(ev => addEventListener(ev, () => { if (signedIn) left = IDLE; }, { passive: true }));
-setInterval(() => {
-  if (!signedIn) return; left--;
+// Idle lock: remember the time of the last real action and compare with the clock. Background tabs slow timers down,
+// so we never count down; we check the real time every few seconds and the moment the tab comes back. Mouse movement doesn't count.
+const WARN = 60, IDLE_KEY = 'fg-console-active';
+const touch = () => { if (!signedIn) return; lastActive = Date.now(); sessionStorage.setItem(IDLE_KEY, String(lastActive)); $('#idleWarn').hidden = true; };
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, touch, { passive: true, capture: true }));
+addEventListener('scroll', touch, { passive: true, capture: true });
+function idleCheck() {
+  if (!signedIn) return;
+  left = Math.max(0, IDLE - Math.floor((Date.now() - lastActive) / 1000));
   $('#timer').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-  if (left <= 0) lock('Signed out after 15 minutes without activity.');
-}, 1000);
+  if (left <= 0) { $('#idleWarn').hidden = true; lock('Signed out after 15 minutes without activity.'); return; }
+  $('#idleWarn').hidden = left > WARN; if (left <= WARN) $('#idleLeft').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
+setInterval(idleCheck, 1000);
+['visibilitychange', 'focus', 'pageshow'].forEach(ev => addEventListener(ev, idleCheck));
+$('#stay').onclick = touch;
+$('#lockNow2').onclick = () => { $('#idleWarn').hidden = true; lock('Locked. Sign in again to continue.'); };
 
 // ---------- instant updates (private Realtime channel; the server only lets the console admin join) ----------
 let ws = null, beat = null, joined = false, wsRef = 0, retry = null;
@@ -240,7 +257,7 @@ function closeSocket() { clearTimeout(retry); clearInterval(beat); if (ws) { ws.
 let pingTimer = null;
 function onPing() { clearTimeout(pingTimer); pingTimer = setTimeout(() => { loadLive(); loadToday(); }, 600); }
 setInterval(() => { if (signedIn && !joined) { loadLive(); } }, 20e3); // Fallback when the live channel is down.
-setInterval(() => { if (signedIn) { loadToday(); if (!$('#health').hidden) loadHealth(); } }, 60e3);
+setInterval(() => { if (signedIn) { loadToday(); if (!$('#today').hidden) loadTodayExtras().catch(() => {}); if (!$('#health').hidden) loadHealth(); } }, 60e3);
 
 // ---------- Needs you ----------
 let hours = 24, lastOverview = null;
@@ -249,8 +266,8 @@ async function loadVisit() {
   const v = await rpc('filgyb_console_visit');
   const bits = [[v.newProblems, 'new problems', 'bad'], [v.peopleWithProblems, 'people affected', 'warn'], [v.newAccounts, 'new accounts', 'ok'], [v.newPaying, 'new paying', 'ok'],
     [v.renewed, 'renewed', 'ok'], [v.ended, 'ended', 'warn'], [v.bankSaved, 'bank messages saved', 'ok'], [v.alerts, 'alerts emailed', 'warn']];
-  $('#since').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>🕘 Since your last visit</b><small style="color:#6b7788">${ago(v.since)}</small></div>
-    <div class="mini" style="margin-top:8px">${bits.filter(([n]) => n > 0).map(([n, t, c]) => `<span><b class="${c}">${n}</b> ${t}</span>`).join('') || '<span>Nothing new. ✓</span>'}</div>`;
+  $('#sinceAgo').textContent = 'Since your last visit · ' + ago(v.since);
+  $('#since').innerHTML = bits.filter(([n]) => n > 0).map(([n, t]) => `<span><b>${Number(n) || 0}</b> ${esc(t)}</span>`).join('') || '<span>Nothing new since your last visit. ✓</span>';
 }
 async function loadToday() {
   const o = lastOverview = await rpc('filgyb_console_overview', { p_hours: hours });
@@ -258,6 +275,7 @@ async function loadToday() {
   const steps = [['Shortcut ran', 'on the iPhone (build 37+)', p.shortcut, ''], ['Sent to OpenAI', 'passed sign-in and limits', p.sent, ''],
     ['Read by OpenAI', 'amount, type, card digits', p.read, p.readFailed ? p.readFailed + ' failed' : ''], ['Unsure', 'held for their check', p.unsure, ''],
     ['Saved', 'matched to an account', p.saved, p.held ? p.held + ' held for review' : ''], ['Duplicates skipped', 'same message twice', p.duplicates, '']];
+  tiles('#tBank', [['recorded', p.saved, 'dk'], ['to review', (Number(p.unsure) || 0) + (Number(p.held) || 0)], ['failed', p.readFailed, Number(p.readFailed) ? 'bad' : '']]);
   $('#pipe').innerHTML = steps.map(([t, s, n, dr], i) => `<div class="st ${i === 4 ? 'okk' : ''}"><b>${Number(n) || 0}</b><small>${t}</small><small>${s}</small>${dr ? `<span class="drop">${esc(dr)}</span>` : ''}</div>`).join('');
   const reasonRow = r => `<div class="reason" data-area="${esc(r.area)}" data-event="${esc(r.event)}"><b class="${r.outcome === 'fail' ? 'bad' : 'warn'}">${r.count}</b><div>${esc(label(r))}<small>${r.people} ${r.people === 1 ? 'person' : 'people'} · last ${ago(r.last)}${r.count < r.total ? ` · ${r.total - r.count} before you handled it` : ''}</small>${r.lastNote ? `<small>📝 Last time (${day(r.lastNote.at)}): ${esc(r.lastNote.note)}</small>` : ''}</div><span class="fix">${esc(fixFor(r) || 'See who')} ›</span></div>`;
   const quiet = o.quietPhones.length ? `<div class="reason" data-quiet="1"><b class="warn">${o.quietPhones.length}</b><div>Quiet phone: no bank messages for 3+ days<small>They used automatic tracking this month, then it stopped. iOS may have turned the automation off.</small></div><span class="fix">Send "check your automation" ›</span></div>` : '';
@@ -267,6 +285,8 @@ async function loadToday() {
   $('#otherReasons').innerHTML = other.map(reasonRow).join('') || '<div class="empty">Voice, prices and exchange rates: all fine. ✓</div>';
   const bt = bank.reduce((a, r) => a + r.count, 0) + o.quietPhones.length, st = sub.reduce((a, r) => a + r.count, 0), ot = other.reduce((a, r) => a + r.count, 0);
   $('#bankTotal').textContent = bt || '✓'; $('#subTotal').textContent = st || '✓'; $('#otherTotal').textContent = ot || '✓';
+  [['#bankTotal', bt], ['#subTotal', st], ['#otherTotal', ot]].forEach(([id, n]) => $(id).style.background = n ? '' : 'var(--ok)');
+  countUp(document.querySelector('#today'));
   $('#ncount').textContent = o.people.length; $('#ncount').hidden = !o.people.length;
   $('#subSince').textContent = 'Since ' + ago(o.since);
   $('#people').innerHTML = o.people.map(x => `<div class="li" data-open="${esc(x.email)}" style="cursor:pointer">👤 ${esc(x.email)}${x.tester ? ' <span class="badge b-a">tester</span>' : ''}<span>${x.fails ? `<b class="bad">${x.fails} failed</b> · ` : ''}${x.warns} to check · ${esc((x.areas || []).map(a => AREAS[a]?.[0] || a).join(' '))} · ${ago(x.last)}</span></div>`).join('') || '<div class="empty">Nobody has an open problem. ✓</div>';
@@ -278,10 +298,57 @@ async function loadToday() {
   document.querySelectorAll('#today .reason[data-event]').forEach(el => el.onclick = () => whoHad(el.dataset.area, el.dataset.event));
   document.querySelectorAll('#today [data-undo]').forEach(el => el.onclick = async ev => { ev.stopPropagation(); await rpc('filgyb_console_set_state', { p_key: el.dataset.undo, p_state: 'clear' }); toast('Back in "Needs you"'); loadToday(); });
   const f = $('#today [data-fixed]'); if (f) f.onclick = () => openSheet('<h3>✅ Fixed themselves</h3>' + o.fixedItself.map(x => `<div class="reason" data-open="${esc(x.email)}"><b>👤</b><div>${esc(x.email)}<small>saved fine ${ago(x.savedAt)}</small></div><span class="fix">Open ›</span></div>`).join(''), true);
-  const q = $('#today [data-quiet]'); if (q) q.onclick = () => { openSheet(`<h3>📩 Quiet phones</h3><p style="color:#6b7788;margin:0 0 10px">Suggested: send the friendly "check your automation" reply.</p>` +
+  const q = $('#today [data-quiet]'); if (q) q.onclick = () => { openSheet(`<h3>📩 Quiet phones</h3><p class="muted" style="margin:0 0 10px">Suggested: send the friendly "check your automation" reply.</p>` +
     o.quietPhones.map(x => `<div class="reason"><b>👤</b><div data-open="${esc(x.email)}" style="cursor:pointer">${esc(x.email)}<small>last bank message ${ago(x.lastBank)}</small></div><span style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost mini-btn" data-reply="${esc(x.email)}">✉️ Reply</button><button class="btn ghost mini-btn" data-qres="${esc(x.userId)}">✓ Resolved</button></span></div>`).join(''), true);
     document.querySelectorAll('[data-reply]').forEach(b => b.onclick = () => replies(b.dataset.reply, 'automation'));
     document.querySelectorAll('[data-qres]').forEach(b => b.onclick = async () => { await rpc('filgyb_console_set_state', { p_key: 'quiet:' + b.dataset.qres, p_state: 'resolved' }); b.closest('.reason').remove(); loadToday(); }); };
+}
+// ---------- Today: is anything broken, money, AI spend (issues #7, #10) ----------
+const AI_BUDGET = 50; // your OpenAI monthly limit in dollars (set in OpenAI → Limits). Not a secret.
+function tiles(sel, list) { const html = list.map(([t, n, cl]) => `<div class="${cl === 'dk' ? 'dk' : ''}"><b class="${cl === 'bad' ? 'bad' : ''}" data-n="${Number(n) || 0}">${n == null || n === '' ? '—' : Number(n) || 0}</b><small>${esc(t)}</small></div>`).join(''); const el = $(sel); if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
+// Numbers roll up to their value (skipped when the system asks for less motion).
+function countUp(root) {
+  if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('[data-n]').forEach(el => { const to = Number(el.dataset.n); if (!to || el.dataset.done === String(to)) return; el.dataset.done = String(to);
+    const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = String(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+}
+const anonId = e => { let h = 2166136261; for (const c of String(e)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return '#' + (h >>> 0).toString(16).slice(0, 4); };
+const ONE = ['', 'One', 'Two', 'Three', 'Four', 'Five'];
+let extrasAt = 0;
+async function loadTodayExtras(force) {
+  if (!force && Date.now() - extrasAt < 5 * 6e4) return; extrasAt = Date.now();
+  const [h, s, tr, ext, costs] = await Promise.all([rpc('filgyb_console_health').catch(() => null), rpc('filgyb_console_stats', { p_days: 7 }).catch(() => null),
+    rpc('filgyb_console_trends', { p_days: 7 }).catch(() => ({})), call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({})), rpc('filgyb_console_costs').catch(() => [])]);
+  if (!signedIn) return;
+  // Is anything broken? green / amber / red per part, from the last hour of events.
+  const byArea = Object.fromEntries((h?.areas || []).map(a => [a.area, a]));
+  const state = area => { const a = byArea[area]; if (!a || !a.total) return ['', 'no events in the last hour']; const r = a.fails / a.total;
+    return [r > 0.2 ? 'r' : a.fails ? 'a' : 'g', `${a.fails} failed of ${a.total} in the last hour`]; };
+  const aiFails = Number(h?.openai?.bankUnavailable24h) || 0;
+  const parts = [['Sign-in', state('account')], ['Bank texts', state('bank')], ['AI', h ? [aiFails > 5 ? 'r' : aiFails ? 'a' : 'g', aiFails + ' times unavailable or limited in 24 h'] : ['', '']],
+    ['Apple', state('subscription')], ['Email', ['', 'not checked yet']]];
+  $('#tSvc').innerHTML = parts.map(([n, [c, t]]) => `<span title="${esc(t)}"><i class="${c}"></i>${esc(n)}</span>`).join('');
+  const bad = parts.filter(([, [c]]) => c === 'r').length, warn = parts.filter(([, [c]]) => c === 'a').length;
+  $('#tHead').innerHTML = !h ? 'Couldn’t check the services' : bad ? `Something is <span class="it">failing</span>` : warn ? `<span class="it">${ONE[warn] || warn}</span> ${warn === 1 ? 'thing needs' : 'things need'} a look` : `<span class="it">Everything</span> is working`;
+  $('#tSub').textContent = !h ? 'Try again in a minute, or open Health.' : bad || warn ? parts.filter(([, [c]]) => c === 'r' || c === 'a').map(([n, [, t]]) => n + ': ' + t).join(' · ') : 'No failures in the last hour.';
+  // Money, last 7 days.
+  if (s) { const apple = Object.fromEntries((s.apple?.rows || []).map(x => [x.report + ':' + x.key, Number(x.value)]));
+    tiles('#tMoney', [['new paying', tr.newPaying ? tr.newPaying[0] : null], ['didn’t renew', s.plans.endedRecently, s.plans.endedRecently ? 'bad' : ''],
+      ['cancelled (Apple)', apple['subscription_event:event:Cancel'] ?? null], ['ending in 7 days', s.plans.endingIn7Days]]);
+    $('#tMoneyNote').textContent = 'Paying now: ' + ((s.plans.annualActive || 0) + (s.plans.monthlyActive || 0)) + ' · free days: ' + (s.plans.gifts || 0) + '. Trials and renewals need a server update.'; }
+  // AI spend this month, against your OpenAI limit.
+  const ai = ext.openai || {};
+  $('#aiMonth').textContent = new Date().toLocaleDateString([], { month: 'long' });
+  if (!ai.configured || ai.error) { $('#aiSpend').textContent = '—'; $('#aiOf').textContent = !ai.configured ? 'Add the OpenAI admin key to see spend' : "OpenAI didn't answer the usage check"; badge($('#aiState'), 'a', 'Not available'); }
+  else { const m = Number(ai.month) || 0, pct = Math.round(m / AI_BUDGET * 100);
+    $('#aiSpend').textContent = money(m); $('#aiOf').textContent = 'of your $' + AI_BUDGET + ' monthly limit'; $('#aiToday').textContent = 'today ' + money(ai.today);
+    $('#aiPct').textContent = pct + '%'; $('#aiRing').style.strokeDashoffset = String(226.2 * (1 - Math.min(1, m / AI_BUDGET)));
+    badge($('#aiState'), pct >= 100 ? 'r' : pct >= 80 ? 'a' : 'g', pct >= 100 ? 'Over the limit' : pct >= 80 ? 'Over 80%' : 'On track');
+    const days = (ai.days || []).slice(-14), max = Math.max(0.01, ...days.map(d => d.usd)), w = 220 / Math.max(1, days.length);
+    $('#aiDays').innerHTML = days.map((d, i) => `<rect x="${(i * w + 1).toFixed(1)}" y="${32 - d.usd / max * 30}" width="${Math.max(1, w - 3).toFixed(1)}" height="${d.usd / max * 30}" rx="2" fill="#2E5380" opacity=".8"><title>${esc(d.day)}: ${money(d.usd)}</title></rect>`).join(''); }
+  const top = (costs || []).slice().sort((a, b) => (b.requests || 0) - (a.requests || 0)).slice(0, 3);
+  $('#aiTop').textContent = top.length ? top.map(x => 'user ' + anonId(x.email) + ' · ' + (x.requests || 0) + ' calls').join('\n') : 'No AI use yet.';
+  countUp($('#tMoney'));
 }
 const keyName = k => { const [kind, rest] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
   if (kind === 'reason') { const [a, ...e] = rest.split('.'); return label({ area: a, event: e.join('.') }); }
@@ -291,7 +358,7 @@ const emailOf = id => (lastOverview?.people || []).concat(lastOverview?.quietPho
 function stateButtons(key, what) {
   return `<div class="statebox"><label class="l">What happened? (optional, remembered for next time)</label><input class="field" id="stNote" maxlength="1000" placeholder="e.g. OpenAI outage 3–3:20 pm, recovered by itself">
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn green" data-st="resolved">✓ Resolved</button><button class="btn ghost" data-st="snoozed">⏰ Snooze 24 h</button>${what === 'reason' ? '' : '<button class="btn ghost" data-st="expected">🙈 Expected for this person</button>'}</div>
-   <small style="color:#6b7788;display:block;margin-top:6px">Resolved and snoozed problems come back only if something new happens.</small></div>`;
+   <small class="muted" style="display:block;margin-top:6px">Resolved and snoozed problems come back only if something new happens.</small></div>`;
 }
 function wireState(key, after) {
   document.querySelectorAll('#sbody [data-st]').forEach(b => b.onclick = async () => {
@@ -306,13 +373,13 @@ const ALERT_FOR = { 'bank.openai_unavailable': 'bank_openai', 'bank.openai_unrea
 async function whoHad(area, event) {
   const events = (await rpc('filgyb_console_live', { p_after: 0, p_limit: 300, p_only_problems: true })).filter(e => e.area === area && e.event === event && Date.parse(e.at) > Date.now() - hours * 36e5);
   const people = [...new Map(events.filter(e => e.email).map(e => [e.email, e])).values()];
-  openSheet(`<h3>${AREAS[area]?.[0] || ''} ${esc(label({ area, event }))}</h3><p style="color:#6b7788;margin:0 0 10px">${esc(fixFor({ area, event }) || '')}</p>` +
+  openSheet(`<h3>${AREAS[area]?.[0] || ''} ${esc(label({ area, event }))}</h3><p class="muted" style="margin:0 0 10px">${esc(fixFor({ area, event }) || '')}</p>` +
     (people.map(e => `<div class="reason" data-open="${esc(e.email)}"><b>👤</b><div>${esc(e.email)}<small>${ago(e.at)}${e.app ? ' · app ' + esc(e.app) : ''}</small></div><span class="fix">Open ›</span></div>`).join('') || '<div class="empty">No named customers (for example, a server-wide problem).</div>') +
     stateButtons(reasonKey(area, event), 'reason'), true);
   wireState(reasonKey(area, event), loadToday);
 }
 document.querySelectorAll('[data-hours]').forEach(b => b.onclick = () => { hours = Number(b.dataset.hours); markRange('[data-hours]', b.dataset.hours); loadToday(); });
-const markRange = (sel, v) => document.querySelectorAll(sel).forEach(x => { const on = x.dataset[sel.includes('hours') ? 'hours' : 'range'] == v; x.style.background = on ? '#e8edf4' : ''; x.style.color = on ? '#0b1220' : ''; });
+const markRange = (sel, v) => document.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x.dataset[sel.includes('hours') ? 'hours' : 'range'] == v));
 $('#testers').onchange = async e => { await rpc('filgyb_console_settings', { p_hide_testers: e.target.checked }); toast(e.target.checked ? 'Testers hidden from "Needs you" and alerts' : 'Testers shown'); loadToday(); };
 
 // ---------- Ready-made replies (Arabic first, then English) ----------
@@ -348,7 +415,7 @@ const REPLIES = {
 };
 function replies(email, pick) {
   const code = current?.user?.email === email && current?.extra?.supportCode ? current.extra.supportCode : '';
-  openSheet(`<h3>✉️ Ready-made replies for ${esc(email)}</h3><p style="color:#6b7788;margin:0 0 10px">Arabic first, then English. Opens your email app with it written; you can edit before sending.</p>` +
+  openSheet(`<h3>✉️ Ready-made replies for ${esc(email)}</h3><p class="muted" style="margin:0 0 10px">Arabic first, then English. Opens your email app with it written; you can edit before sending.</p>` +
     Object.entries(REPLIES).map(([k, r]) => `<div class="reason ${k === pick ? 'pick' : ''}" data-r="${k}"><b>${r.t.split(' ')[0]}</b><div>${esc(r.t.slice(r.t.indexOf(' ') + 1))}<small>${esc(r.en.split('\n')[2].slice(0, 90))}…</small></div><span class="fix">Write ›</span></div>`).join(''));
   document.querySelectorAll('#sbody [data-r]').forEach(el => el.onclick = () => {
     const r = REPLIES[el.dataset.r];
@@ -466,7 +533,7 @@ let range = 30, appleAsked = false, lastStats = null;
 // CSV export of a list (opens a download). Only what the list already shows.
 function csv(name, rows) {
   if (!rows.length) { toast('Nothing to export'); return; }
-  const cols = Object.keys(rows[0]), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const cols = Object.keys(rows[0]), safe = v => /^[=+\-@\t\r]/.test(v) ? "'" + v : v, q = v => '"' + safe(String(v ?? '')).replace(/"/g, '""') + '"';
   const blob = new Blob(['\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'filgyb-' + name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
@@ -483,13 +550,13 @@ async function loadStats() {
     ['Ending in 7 days', p.endingIn7Days, 'renew or end soon'], ["Didn't renew", p.endedRecently, 'ended in ' + range + ' days · ' + p.ended + ' all time', arrow(tr.ended, false)],
     ['Cancelled (auto-renew off)', cancel ?? '—', 'from Apple · ' + range + ' days', arrow(tr.cancels, false)], ['Free days (gifts)', p.gifts, 'TestFlight testers: ' + p.sandboxActive]];
   K[2][3] = arrow(tr.newPaying);
-  $('#kpis').innerHTML = K.map(([t, v, sub, trend]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div>${trend || ''}<small>${esc(sub)}</small><small style="color:#6b7788">${trend ? 'vs the ' + range + ' days before' : ''}</small></div>`).join('');
+  $('#kpis').innerHTML = K.map(([t, v, sub, trend]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div>${trend || ''}<small>${esc(sub)}</small><small class="muted">${trend ? 'vs the ' + range + ' days before' : ''}</small></div>`).join('');
   lastStats = s;
   const days = s.signupsByDay, max = Math.max(1, ...days.map(d => d.count)), w = 320 / Math.max(1, range);
   const at = Object.fromEntries(days.map(d => [d.day, d.count])); let bars = '';
   for (let i = 0; i < range; i++) { const dd = new Date(Date.now() - (range - 1 - i) * 864e5).toLocaleDateString('en-CA', { timeZone: 'Asia/Riyadh' }), n = at[dd] || 0;
-    bars += `<rect x="${(i * w + 0.5).toFixed(1)}" y="${130 - n / max * 120}" width="${Math.max(1, w - 1).toFixed(1)}" height="${n / max * 120}" fill="#7c8cff" rx="1.5"><title>${dd}: ${n}</title></rect>`; }
-  $('#chart').innerHTML = bars + '<line x1="0" y1="130" x2="320" y2="130" stroke="#2a3446"/>';
+    bars += `<rect x="${(i * w + 0.5).toFixed(1)}" y="${130 - n / max * 120}" width="${Math.max(1, w - 1).toFixed(1)}" height="${n / max * 120}" fill="#2E5380" rx="1.5"><title>${dd}: ${n}</title></rect>`; }
+  $('#chart').innerHTML = bars + '<line x1="0" y1="130" x2="320" y2="130" stroke="rgba(17,24,32,.2)"/>';
   $('#chartNote').textContent = s.newAccounts + ' new accounts · busiest day ' + max;
   $('#apple').innerHTML = window.appleConfigured === false ? '<span>Not connected yet: add the App Store Connect key (see the setup steps)</span>'
     : [['Downloads', apple['sales:downloads']], ['Re-downloads', apple['sales:redownloads']], ['Started a subscription', subscribe], ['Cancelled', cancel],
@@ -515,7 +582,7 @@ async function loadHealth() {
     if (c === 'r' || (c === 'a' && worst === 'g')) worst = c;
     return `<div class="card svc"><div class="h"><span class="dot2" style="background:${{ g: '#22c55e', a: '#f59e0b', r: '#ef4444', n: '#475569' }[c]}"></span>${n}</div><small>${a ? `${a.total} events · ${a.fails} failed in the last hour` : 'No events in the last hour'}</small>${a?.lastFail ? `<small>Last failure ${ago(a.lastFail)}</small>` : ''}</div>`;
   }).join('');
-  const spark = h.failsByHour.map(x => `<i title="${new Date(x.hour).toLocaleTimeString([], { hour: '2-digit' })}: ${x.fails} failed of ${x.total}" style="height:${4 + Math.min(22, x.fails * 4)}px;${x.fails ? 'background:#ef4444' : ''}"></i>`).join('');
+  const spark = h.failsByHour.map(x => `<i title="${new Date(x.hour).toLocaleTimeString([], { hour: '2-digit' })}: ${x.fails} failed of ${x.total}" style="height:${4 + Math.min(22, x.fails * 4)}px;" class="${x.fails ? 'f' : ''}"></i>`).join('');
   $('#svcs').insertAdjacentHTML('beforeend', `<div class="card svc"><div class="h">⏱ Failures by hour (24 h)</div><div class="spark">${spark || '<small>None</small>'}</div></div>`);
   $('#overall').className = 'badge ' + { g: 'b-g', a: 'b-a', r: 'b-r' }[worst]; $('#overall').textContent = { g: 'All good', a: 'Some failures', r: 'Something is failing' }[worst];
   const o = h.openai;
@@ -543,7 +610,7 @@ async function loadServices() {
     ['Bank messages today', o.bankToday + ' / ' + o.bankLimit, 'daily limit'], ['Filo today', o.filoToday + ' / ' + o.filoLimit, 'daily limit']]
     .map(([t, v, s]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div><small>${s}</small></div>`).join('');
   const days = ai.days || [], max = Math.max(0.01, ...days.map(d => d.usd)), w = 320 / Math.max(1, days.length);
-  $('#aiChart').innerHTML = days.map((d, i) => `<rect x="${(i * w + 0.5).toFixed(1)}" y="${80 - d.usd / max * 72}" width="${Math.max(1, w - 1).toFixed(1)}" height="${d.usd / max * 72}" fill="#a26bff" rx="1.5"><title>${d.day}: ${money(d.usd)}</title></rect>`).join('') + '<line x1="0" y1="80" x2="320" y2="80" stroke="#2a3446"/>';
+  $('#aiChart').innerHTML = days.map((d, i) => `<rect x="${(i * w + 0.5).toFixed(1)}" y="${80 - d.usd / max * 72}" width="${Math.max(1, w - 1).toFixed(1)}" height="${d.usd / max * 72}" fill="#2E5380" rx="1.5"><title>${esc(d.day)}: ${money(d.usd)}</title></rect>`).join('') + '<line x1="0" y1="80" x2="320" y2="80" stroke="rgba(17,24,32,.2)"/>';
   $('#aiModels').innerHTML = !ai.configured ? '<span>Add the OPENAI_ADMIN_KEY secret to see spend</span>' : ai.error ? `<span>OpenAI didn't answer the usage check (${esc(ai.error)}). Check the admin key.</span>`
     : (ai.models || []).map(m => `<span>${esc(m.model)}: ${m.requests.toLocaleString()} requests · ${Math.round((m.input + m.output) / 1000).toLocaleString()}k tokens (30 days)</span>`).join('') || '<span>No requests in 30 days</span>';
   badge($('#aiBadge'), o.failures24h > 5 ? 'r' : o.failures24h || o.bankToday > o.bankLimit * 0.8 ? 'a' : 'g', o.failures24h ? o.failures24h + ' failures in 24 h' : o.bankToday > o.bankLimit * 0.8 ? 'Near the daily limit' : 'Working');
@@ -572,7 +639,7 @@ async function loadSupabase() {
     (st.incidents || []).map(i => `<div class="reason"><b class="warn">i</b><div>${esc(i.name)}<small>${esc(i.status)} · ${esc(i.impact)}</small></div></div>`).join('');
   const bad = (st.affected || []).length || jobsBad.length || ms > 1500 || s.failsLastHour > 10, warn = ms > 600 || !joined || !st.reachable || s.dbBytes > s.dbLimitBytes * 0.8;
   badge($('#sbBadge'), bad ? 'r' : warn ? 'a' : 'g', bad ? 'Problem' : warn ? 'Check' : 'Healthy');
-  $('#alerts').innerHTML = db.alerts.map(a => `<div class="li">${a.key.startsWith('weekly:') ? '📊' : '⚠️'} ${esc(a.title)}<span style="color:#6b7788">${ago(a.lastSent)}${a.times > 1 ? ' · ' + a.times + ' times' : ''}${a.key.startsWith('weekly:') ? '' : ` <button class="btn ghost mini-btn" data-mute="${esc(a.key)}">Mute 24 h</button>`}</span></div>`).join('') || '<div class="empty">No alerts in the last 7 days. ✓</div>';
+  $('#alerts').innerHTML = db.alerts.map(a => `<div class="li">${a.key.startsWith('weekly:') ? '📊' : '⚠️'} ${esc(a.title)}<span class="muted">${ago(a.lastSent)}${a.times > 1 ? ' · ' + a.times + ' times' : ''}${a.key.startsWith('weekly:') ? '' : ` <button class="btn ghost mini-btn" data-mute="${esc(a.key)}">Mute 24 h</button>`}</span></div>`).join('') || '<div class="empty">No alerts in the last 7 days. ✓</div>';
   document.querySelectorAll('[data-mute]').forEach(b => b.onclick = async () => { await rpc('filgyb_console_mute_alert', { p_key: b.dataset.mute, p_hours: 24 }); toast('Muted for 24 hours'); b.remove(); });
 }
 
@@ -600,23 +667,28 @@ function openSheet(html, links) { $('#sbody').innerHTML = html; $('#sheet').clas
 function closeSheet() { $('#sheet').classList.remove('open'); }
 $('#close').onclick = closeSheet;
 const hello = () => { const h = new Date().getHours(); return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', Basem.'; };
-const TITLES = { services: ['Services', () => 'OpenAI, metal prices and exchange rates.'], today: ['Needs you', () => hello() + ' Here’s what needs attention.'], customer: ['Customers', () => 'Search anyone by email to see everything that happened.'],
+const TITLES = { services: ['Services', () => 'OpenAI, metal prices and exchange rates.'], today: [hello().replace('.', ''), () => new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }) + ' · here’s what needs you.'], customer: ['Customers', () => 'Search anyone by email to see everything that happened.'],
   stats: ['Stats', () => 'Accounts, plans, renewals and downloads.'], health: ['Health', () => 'Is every part of FilGyb working right now?'], live: ['Live', () => 'Everything happening across FilGyb, as it happens.'] };
 function tab(id) {
   $('#ptitle').textContent = TITLES[id][0]; $('#psub').textContent = TITLES[id][1]();
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === id));
   ['today', 'customer', 'stats', 'services', 'health', 'live'].forEach(s => $('#' + s).hidden = s !== id);
   if (id === 'services') loadServices().catch(showError);
-  if (id === 'live') drawLive(); if (id === 'stats') loadStats().catch(showError); if (id === 'health') loadHealth().catch(showError); if (id === 'today') loadToday().catch(showError);
+  if (id === 'live') drawLive(); if (id === 'stats') loadStats().catch(showError); if (id === 'health') loadHealth().catch(showError); if (id === 'today') { loadToday().catch(showError); loadTodayExtras().catch(() => {}); }
 }
 const showError = e => toast(/not_allowed/.test(e.message) ? 'Please sign in again.' : "Couldn't load: " + e.message);
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+const findCustomer = () => { tab('customer'); $('#q').focus(); $('#q').select(); };
+$('#find').onclick = findCustomer;
+addEventListener('keydown', e => { if (e.key === '/' && signedIn && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) { e.preventDefault(); findCustomer(); } });
+$('#tPeople').onclick = () => $('#peopleCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+$('#tHealth').onclick = () => tab('health');
 const shell = document.querySelector('.shell');
 if (localStorage.getItem('fg-console-pinned') === '1') { shell.classList.add('pinned'); $('#pin span').textContent = ' Collapse menu'; }
 $('#pin').onclick = () => { const on = shell.classList.toggle('pinned'); localStorage.setItem('fg-console-pinned', on ? '1' : '0'); $('#pin span').textContent = on ? ' Collapse menu' : ' Keep menu open'; };
 
 async function start() {
-  signedIn = true; left = IDLE; gate.hidden = true; toast('Welcome back, Basem');
+  signedIn = true; const saved = Number(sessionStorage.getItem(IDLE_KEY)); lastActive = saved && Date.now() - saved < IDLE * 1000 ? saved : Date.now(); sessionStorage.setItem(IDLE_KEY, String(lastActive)); left = IDLE; gate.hidden = true; idleCheck(); toast('Welcome back, Basem');
   markRange('[data-hours]', hours); markRange('[data-range]', range);
   tab('today'); openSocket(); loadLive().catch(() => {}); loadVisit().catch(() => {});
   const mute = decodeURIComponent((location.hash.match(/#mute=([^&]+)/) || [])[1] || '');
@@ -624,6 +696,8 @@ async function start() {
 }
 // Reopening the tab within the session: keep going only if the server still says admin + 2-step.
 (async () => {
+  const seen = Number(sessionStorage.getItem(IDLE_KEY));
+  if (S && seen && Date.now() - seen >= IDLE * 1000) { await lock('Signed out after 15 minutes without activity.'); return; }
   if (S) { try { if (await rpc('filgyb_is_console_admin') === true) return start(); } catch { /* fall through */ } }
   save(null); $('#user').focus();
 })();
