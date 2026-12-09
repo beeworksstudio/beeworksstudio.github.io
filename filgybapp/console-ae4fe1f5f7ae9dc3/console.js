@@ -305,6 +305,16 @@ async function loadToday() {
 }
 // ---------- Today: is anything broken, money, AI spend (issues #7, #10) ----------
 const AI_BUDGET = 50; // your OpenAI monthly limit in dollars (set in OpenAI → Limits). Not a secret.
+// Why the OpenAI usage check failed, in plain words. The server sends only OpenAI's short code (never its message).
+const aiWhy = ai => {
+  const r = ai.reason || '', code = String(ai.error || '').replace('openai_', '');
+  if (r === 'insufficient_quota' || r === 'billing_hard_limit_reached' || r === 'billing_not_active') return 'OpenAI says the account is out of credit or over its limit. Check Billing in OpenAI.';
+  if (r === 'rate_limit_exceeded' || r === 'requests' || r === 'tokens') return 'OpenAI is limiting requests right now. It tries again on the next check.';
+  if (code === '401' || r === 'invalid_api_key') return 'OpenAI rejected the admin key. It may be wrong or revoked.';
+  if (code === '403') return 'The admin key isn’t allowed to read usage. Check its permissions in OpenAI.';
+  if (code === '429') return 'OpenAI refused the usage check (429) without saying why.';
+  return "OpenAI didn't answer the usage check" + (ai.error ? ' (' + ai.error + ')' : '') + '.';
+};
 function tiles(sel, list) { const html = list.map(([t, n, cl]) => `<div class="${cl === 'dk' ? 'dk' : ''}"><b class="${cl === 'bad' ? 'bad' : ''}" data-n="${Number(n) || 0}">${n == null || n === '' ? '—' : Number(n) || 0}</b><small>${esc(t)}</small></div>`).join(''); const el = $(sel); if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } }
 // Numbers roll up to their value (skipped when the system asks for less motion).
 function countUp(root) {
@@ -339,7 +349,7 @@ async function loadTodayExtras(force) {
   // AI spend this month, against your OpenAI limit.
   const ai = ext.openai || {};
   $('#aiMonth').textContent = new Date().toLocaleDateString([], { month: 'long' });
-  if (!ai.configured || ai.error) { $('#aiSpend').textContent = '—'; $('#aiOf').textContent = !ai.configured ? 'Add the OpenAI admin key to see spend' : "OpenAI didn't answer the usage check"; badge($('#aiState'), 'a', 'Not available'); }
+  if (!ai.configured || ai.error) { $('#aiSpend').textContent = '—'; $('#aiOf').textContent = !ai.configured ? 'Add the OpenAI admin key to see spend' : aiWhy(ai); badge($('#aiState'), 'a', 'Not available'); }
   else { const m = Number(ai.month) || 0, pct = Math.round(m / AI_BUDGET * 100);
     $('#aiSpend').textContent = money(m); $('#aiOf').textContent = 'of your $' + AI_BUDGET + ' monthly limit'; $('#aiToday').textContent = 'today ' + money(ai.today);
     $('#aiPct').textContent = pct + '%'; $('#aiRing').style.strokeDashoffset = String(226.2 * (1 - Math.min(1, m / AI_BUDGET)));
@@ -611,7 +621,7 @@ async function loadServices() {
     .map(([t, v, s]) => `<div class="card pad kpi"><small>${t}</small><div class="big">${esc(v)}</div><small>${s}</small></div>`).join('');
   const days = ai.days || [], max = Math.max(0.01, ...days.map(d => d.usd)), w = 320 / Math.max(1, days.length);
   $('#aiChart').innerHTML = days.map((d, i) => `<rect x="${(i * w + 0.5).toFixed(1)}" y="${80 - d.usd / max * 72}" width="${Math.max(1, w - 1).toFixed(1)}" height="${d.usd / max * 72}" fill="#2E5380" rx="1.5"><title>${esc(d.day)}: ${money(d.usd)}</title></rect>`).join('') + '<line x1="0" y1="80" x2="320" y2="80" stroke="rgba(17,24,32,.2)"/>';
-  $('#aiModels').innerHTML = !ai.configured ? '<span>Add the OPENAI_ADMIN_KEY secret to see spend</span>' : ai.error ? `<span>OpenAI didn't answer the usage check (${esc(ai.error)}). Check the admin key.</span>`
+  $('#aiModels').innerHTML = !ai.configured ? '<span>Add the OPENAI_ADMIN_KEY secret to see spend</span>' : ai.error ? `<span>${esc(aiWhy(ai))}</span>`
     : (ai.models || []).map(m => `<span>${esc(m.model)}: ${m.requests.toLocaleString()} requests · ${Math.round((m.input + m.output) / 1000).toLocaleString()}k tokens (30 days)</span>`).join('') || '<span>No requests in 30 days</span>';
   badge($('#aiBadge'), o.failures24h > 5 ? 'r' : o.failures24h || o.bankToday > o.bankLimit * 0.8 ? 'a' : 'g', o.failures24h ? o.failures24h + ' failures in 24 h' : o.bankToday > o.bankLimit * 0.8 ? 'Near the daily limit' : 'Working');
   const failing = db.metals.filter(m => m.failures > 0);
