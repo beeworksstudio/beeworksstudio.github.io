@@ -1,0 +1,35 @@
+/* First-visit language hint (see lang-hint.js).
+   !important on the close button's background and padding: the site-wide button rules
+   (button-effects.css) has a higher-specificity selector. */
+.lang-hint {
+  position: fixed; z-index: 60; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px);
+  padding: 8px 8px 8px 16px; border-radius: 999px;
+  background: rgba(22, 31, 44, .88); color: #e8edf4;
+  border: 1px solid rgba(155, 135, 255, .35);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  font: 500 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+  transform: translate(-50%, 24px); opacity: 0;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), opacity .24s ease;
+}
+.lang-hint[dir="rtl"] { padding: 8px 16px 8px 8px; }
+.lang-hint.in { transform: translate(-50%, 0); opacity: 1; }
+.lang-hint-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lang-hint-go {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
+  border-radius: 999px; background: #6d4aff; color: #fff; font-weight: 700; text-decoration: none;
+}
+.lang-hint-go:hover { background: #5a3be0; }
+body .lang-hint .lang-hint-x {
+  flex: none; padding: 0 !important; text-shadow: none; font-weight: 400; width: 40px; height: 40px; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .08) !important; color: #9aa9bd; font-size: 20px; line-height: 1; cursor: pointer;
+}
+body .lang-hint .lang-hint-x:is(:hover, :focus-visible, :active) { color: #e8edf4; background: rgba(255, 255, 255, .14) !important; }
+.lang-hint a:focus-visible, .lang-hint button:focus-visible { outline: 2px solid #9b87ff; outline-offset: 2px; }
+@media (max-width: 420px) {
+  .lang-hint { width: calc(100% - 24px); border-radius: 22px; font-size: 13px; gap: 8px; }
+  .lang-hint-msg { white-space: normal; flex: 1; }
+  .lang-hint-go { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .lang-hint { transition: none; } }
