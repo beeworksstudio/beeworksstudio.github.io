@@ -45,7 +45,7 @@
     const d = Math.min(devicePixelRatio || 1, 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
     canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-    const cols = ['#FAC775', '#EF9F27', '#FFFFFF', '#99ACFF', '#AFA9EC', '#9FE1CB', '#4ADE80', '#F0997B'];
+    const cols = ['#FAC775', '#EF9F27', '#FFFFFF', '#9B87FF', '#AFA9EC', '#9FE1CB', '#6FE0B4', '#F0997B'];
     const pick = () => cols[(Math.random() * cols.length) | 0];
     const P = []; let running = false;
     const kind = () => { const r = Math.random(); return r < 0.4 ? 'ribbon' : r < 0.7 ? 'star' : 'dot'; };

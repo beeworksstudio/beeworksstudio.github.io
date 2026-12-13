@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
       en: ['The Silent Saver', 'Saves quietly. Checks rarely.', 'Patience', 'Not knowing how far you’ve come', 'See all your accounts and your total wealth in one place in FilGyb, and watch your savings grow.', 'Saving quietly…', '…so quietly I forgot how much 🤫'],
       sa: ['المدّخر الصامت', 'يدّخر بصمت، ونادرًا يشيّك.', 'الصبر', 'ما تدري وين وصلت', 'شوف حساباتك كلها وثروتك في مكان واحد في FilGyb، وتابع مدخراتك وهي تكبر.', 'أدّخر بصمت…', '…لدرجة نسيت كم 🤫'],
       eg: ['المحوّش الساكت', 'بيحوّش في صمت، ونادرًا بيبص.', 'الصبر', 'مش عارف وصلت لفين', 'شوف حساباتك كلها وثروتك في مكان واحد في FilGyb، وتابع تحويشتك وهي بتكبر.', 'بحوّش في صمت…', '…لدرجة نسيت قد إيه 🤫'] },
-    boss: { emoji: '📊', c: ['#4ade80', '#14532d'],
+    boss: { emoji: '📊', c: ['#6fe0b4', '#134e3a'],
       en: ['The Spreadsheet Boss', 'Every riyal tracked… in four different apps.', 'Discipline', 'Too many places to check', 'Bring it all into one app: spending, payments, budgets and wealth, together in FilGyb.', 'I have a spreadsheet…', '…for my spreadsheets 📁'],
       sa: ['زعيم الجداول', 'كل ريال متسجّل… في أربع تطبيقات.', 'الانضباط', 'أماكن كثيرة تشيّك فيها', 'اجمعها كلها في تطبيق واحد: المصاريف والدفعات والميزانيات والثروة، كلها في FilGyb.', 'عندي جدول…', '…للجداول 📁'],
       eg: ['ملك الإكسل', 'كل جنيه متسجّل… في أربع أبلكيشنز.', 'الالتزام', 'حاجات كتير لازم تتابعها', 'لم كل حاجة في أبلكيشن واحد: المصاريف والأقساط والميزانيات والثروة، كلها في FilGyb.', 'عندي شيت…', '…للشيتات 📁'] },
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const F = '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif';
   const icon = new Image(); icon.src = '/filgybapp/assets/filgyb-icon-256.png';
   const ease = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
-  const confetti = Array.from({ length: 70 }, (_, k) => ({ x: Math.random(), y: Math.random(), s: 6 + Math.random() * 10, v: 0.08 + Math.random() * 0.18, r: Math.random() * 6, c: ['#ffd166', '#4ade80', '#60a5fa', '#ffffff', '#ff8fa3'][k % 5] }));
+  const confetti = Array.from({ length: 70 }, (_, k) => ({ x: Math.random(), y: Math.random(), s: 6 + Math.random() * 10, v: 0.08 + Math.random() * 0.18, r: Math.random() * 6, c: ['#ffd166', '#6fe0b4', '#60a5fa', '#ffffff', '#ff8fa3'][k % 5] }));
   // t = seconds into the video; t = null draws the still card.
   function frame(x, W, H, type, t) {
     const S = W / 1080, [c1, c2] = TYPES[type].c, d = L(type), [name, tag, , , , joke1, joke2] = d;

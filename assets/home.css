@@ -43,12 +43,12 @@
 .bw-status i { width: 7px; height: 7px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 0 #7ee2a866; }
 .bw-app h3 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.06; letter-spacing: -.03em; margin: 0; }
 [lang=ar] .bw-app h3 { letter-spacing: 0; line-height: 1.35; }
-.bw-app h3 em { font-style: normal; color: #99acff; }
+.bw-app h3 em { font-style: normal; color: #9b87ff; }
 .bw-app p { color: #a9b6c8; line-height: 1.6; margin: 16px 0 20px; max-width: 42ch; }
 .bw-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 26px; }
 .bw-chips li { font-size: 12px; border: 1px solid #2b3a4c; border-radius: 999px; padding: 6px 11px; color: #cfd8e6; }
 .bw-app .bw-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
-.bw-app .bw-btn-light { background: #99acff; color: #081427; }
+.bw-app .bw-btn-light { background: #6d4aff; color: #fff; }
 .bw-app .bw-link { color: #f5f7fa; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #ffffff55; min-height: 44px; display: inline-flex; align-items: center; }
 .bw-shots { position: relative; height: 340px; overflow: hidden; }
 .bw-shots img { position: absolute; width: 230px; height: auto; filter: drop-shadow(0 30px 60px #000a); }

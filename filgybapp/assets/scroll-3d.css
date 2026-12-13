@@ -41,7 +41,7 @@
 .how3d-bar .how3d-seg { appearance: none; border: 0 !important; border-radius: 0 !important; padding: 12px 0 !important; margin: 0; background: none !important; box-shadow: none !important; min-height: 0 !important; transform: none !important; cursor: pointer; width: 46px; }
 .how3d-bar .how3d-seg::before, .how3d-bar .how3d-seg::after { content: none; }
 .how3d-seg i { display: block; height: 4px; border-radius: 2px; background: #2b3a4c; overflow: hidden; position: relative; }
-.how3d-seg i::after { content: ""; position: absolute; inset: 0; background: #99acff; transform-origin: left; transform: scaleX(var(--f, 0)); }
+.how3d-seg i::after { content: ""; position: absolute; inset: 0; background: #9b87ff; transform-origin: left; transform: scaleX(var(--f, 0)); }
 [dir=rtl] .how3d-seg i::after { transform-origin: right; }
 .how3d-seg:hover i { background: #3a4f6a; }
 

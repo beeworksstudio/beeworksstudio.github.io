@@ -1,13 +1,13 @@
 /* "How FilGyb works" animated infographic (28 Nov 2026). Real app pieces; mobile = vertical timeline. */
 .how { position: relative; }
-.how h2 .accent { color: #99acff; }
+.how h2 .accent { color: #9b87ff; }
 .how .lead { margin: 12px 0 0; max-width: 56ch; color: #a9b6c8; }
 .how-flow { list-style: none; margin: 34px 0 0; padding: 0 0 0 34px; position: relative; display: grid; gap: 26px; }
 .how-flow::before { content: ""; position: absolute; inset-inline-start: 12px; top: 8px; bottom: 8px; border-inline-start: 2px dashed #3a4f7a; transform-origin: top; }
 [dir=rtl] .how-flow { padding: 0 34px 0 0; }
 .how-step { position: relative; }
 .how-n { position: absolute; inset-inline-start: -34px; top: -2px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  background: #99acff; color: #081427; font-weight: 800; font-size: 13px; box-shadow: 0 0 0 6px #0b1019; }
+  background: #6d4aff; color: #fff; font-weight: 800; font-size: 13px; box-shadow: 0 0 0 6px #0b1019; }
 .how-step h3 { margin: 0 0 4px; font-size: 18px; }
 .how-step p { margin: 0 0 12px; color: #a9b6c8; font-size: 14px; line-height: 1.5; }
 .how-piece { border-radius: 18px; overflow: hidden; border: 1px solid #2b3a4c; background: #000; box-shadow: 0 20px 50px #0009; max-width: 420px; }
