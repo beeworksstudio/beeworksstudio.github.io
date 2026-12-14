@@ -305,6 +305,7 @@ async function loadToday() {
 }
 // ---------- Today: is anything broken, money, AI spend (issues #7, #10) ----------
 const AI_BUDGET = 50; // your OpenAI monthly limit in dollars (set in OpenAI → Limits). Not a secret.
+const GOLDAPI_LIMIT = 100; // GoldAPI requests your plan allows per month (goldapi.io → Dashboard). Not a secret.
 // Why the OpenAI usage check failed, in plain words. The server sends only OpenAI's short code (never its message).
 const aiWhy = ai => {
   const r = ai.reason || '', code = String(ai.error || '').replace('openai_', '');
@@ -606,6 +607,29 @@ const money = v => '$' + (Number(v) || 0).toFixed(2);
 const age = iso => { if (!iso) return '—'; const h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? Math.round(h) + ' h' : Math.round(h / 24) + ' days'; };
 const badge = (el, kind, text) => { el.className = 'badge ' + { g: 'b-g', a: 'b-a', r: 'b-r' }[kind]; el.textContent = text; };
 let serverServices = null, lastCosts = [];
+// "Is it working?" for OpenAI and GoldAPI, from real traffic (counts and times only). Neither service lets
+// other programs read the credit or requests left, so the cards show the last time each one answered.
+function healthCards(db, ai) {
+  const o = db.openai || {}, m = db.market, t = v => v ? Date.parse(v) : 0;
+  if (!m || !('lastOk' in o)) { $('#svcHealth').hidden = true; return; }
+  $('#svcHealth').hidden = false;
+  const aOk = t(o.lastOk), aFail = t(o.lastFail), a48 = Number(o.answered48h) || 0, f48 = Number(o.failed48h) || 0;
+  const aState = aFail > aOk ? 'r' : f48 ? 'a' : aOk ? 'g' : 'a';
+  badge($('#hAiBadge'), aState, aFail > aOk ? 'Failing' : f48 ? 'Some failures' : aOk ? 'Working' : 'No use yet');
+  $('#hAiLast').textContent = aOk ? age(o.lastOk) + ' ago' : 'Not yet';
+  $('#hAiNote').textContent = a48 + ' answered in 48 h · ' + f48 + ' failed' + (aFail > aOk ? ' · last failure ' + age(o.lastFail) + ' ago' : '');
+  $('#hAiSpend').textContent = ai.configured && !ai.error ? money(ai.month) + ' of $' + AI_BUDGET : 'Report unavailable right now';
+  const gOk = t(m.goldapiLastOk), gFail = t(m.goldapiLastFail), calls = Number(m.goldapiMonth) || 0, now = new Date();
+  const dim = new Date(now.getUTCFullYear(), now.getUTCMonth() + 1, 0).getDate(), pace = Math.round(calls / Math.max(1, now.getUTCDate()) * dim);
+  const used = calls / GOLDAPI_LIMIT, gState = gFail > gOk || used >= 1 ? 'r' : used >= 0.8 || pace > GOLDAPI_LIMIT ? 'a' : 'g';
+  badge($('#hGoldBadge'), gState, gFail > gOk ? 'Failing' : used >= 1 ? 'Over the plan' : used >= 0.8 ? 'Near the limit' : pace > GOLDAPI_LIMIT ? 'May run out' : 'Working');
+  $('#hGoldLast').textContent = gOk ? age(m.goldapiLastOk) + ' ago' : 'Not yet';
+  $('#hGoldNote').textContent = 'Gold, silver and exchange rates' + (gFail > gOk ? ' · last failure ' + age(m.goldapiLastFail) + ' ago' : '');
+  $('#hGoldCalls').textContent = calls + ' of ' + GOLDAPI_LIMIT;
+  $('#hGoldPace').textContent = 'On pace for about ' + pace + ' this month';
+  const bar = $('#hGoldBar'); bar.style.width = Math.min(100, Math.round(used * 100)) + '%';
+  bar.style.background = gState === 'r' ? 'var(--bad)' : gState === 'a' ? 'var(--warn)' : 'var(--ok)';
+}
 async function loadServices() {
   const [db, ext] = await Promise.all([rpc('filgyb_console_services'), call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({}))]);
   serverServices = ext;
@@ -624,6 +648,7 @@ async function loadServices() {
   $('#aiModels').innerHTML = !ai.configured ? '<span>Add the OPENAI_ADMIN_KEY secret to see spend</span>' : ai.error ? `<span>${esc(aiWhy(ai))}</span>`
     : (ai.models || []).map(m => `<span>${esc(m.model)}: ${m.requests.toLocaleString()} requests · ${Math.round((m.input + m.output) / 1000).toLocaleString()}k tokens (30 days)</span>`).join('') || '<span>No requests in 30 days</span>';
   badge($('#aiBadge'), o.failures24h > 5 ? 'r' : o.failures24h || o.bankToday > o.bankLimit * 0.8 ? 'a' : 'g', o.failures24h ? o.failures24h + ' failures in 24 h' : o.bankToday > o.bankLimit * 0.8 ? 'Near the daily limit' : 'Working');
+  healthCards(db, ai);
   const failing = db.metals.filter(m => m.failures > 0);
   $('#metals').innerHTML = db.metals.map(m => `<div class="li">${esc(m.symbol === 'XAU' ? 'Gold' : m.symbol === 'XAG' ? 'Silver' : m.item)} ${esc(m.symbol && m.currency ? m.symbol + '→' + m.currency : '')}<span>${m.price != null ? '<b>' + Number(m.price).toLocaleString(undefined, { maximumFractionDigits: 4 }) + '</b> · ' : ''}updated ${age(m.fetchedAt)} ago${m.failures ? ` · <b class="bad">${m.failures} failed</b>` : ''}</span></div>`).join('') || '<div class="empty">No prices saved yet.</div>';
   badge($('#metalBadge'), failing.length ? 'r' : 'g', failing.length ? failing.length + ' failing' : 'Working · ' + db.marketEvents24h.ok + ' refreshes in 24 h');

@@ -245,6 +245,14 @@ textarea{min-height:64px}
  <div class="card list" style="margin-top:14px"><div class="pad"><h3 style="margin:0">Downloads by country</h3></div><div id="regions"></div></div>
 </section>
 <section id="services" hidden>
+ <div class="g2" id="svcHealth" hidden style="margin-bottom:14px">
+  <div class="card pad"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">🤖</span><h3 style="margin:0">OpenAI</h3><span class="badge b-g" id="hAiBadge" style="margin-left:auto">…</span></div>
+   <small class="muted" style="display:block;margin-top:10px">Last worked</small><div class="big" id="hAiLast" style="font-size:24px;font-weight:800">…</div><small class="muted" id="hAiNote"></small>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13px"><span class="muted">Spent this month</span><b id="hAiSpend">…</b></div><small class="muted" style="display:block;margin-top:6px">Credit left is only shown on platform.openai.com → Billing.</small></div>
+  <div class="card pad"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">🥇</span><h3 style="margin:0">GoldAPI</h3><span class="badge b-g" id="hGoldBadge" style="margin-left:auto">…</span></div>
+   <small class="muted" style="display:block;margin-top:10px">Last worked</small><div class="big" id="hGoldLast" style="font-size:24px;font-weight:800">…</div><small class="muted" id="hGoldNote"></small>
+   <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:13px"><span class="muted">Calls this month</span><b id="hGoldCalls">…</b></div><div style="height:6px;border-radius:3px;background:var(--line);margin-top:8px"><div id="hGoldBar" style="height:6px;border-radius:3px;width:0"></div></div><small class="muted" id="hGoldPace" style="display:block;margin-top:6px"></small></div>
+ </div>
  <div class="g2">
   <div class="card pad" style="grid-column:1/-1"><div style="display:flex;align-items:center;gap:10px"><span class="ico"><svg><use href="#i-ai"/></svg></span><h3 style="margin:0">OpenAI</h3><span class="badge b-g" id="aiBadge" style="margin-left:auto">…</span></div><div class="g4" id="aiKpis" style="margin-top:10px"></div>
    <svg id="aiChart" viewBox="0 0 320 90" width="100%" height="100" role="img" aria-label="OpenAI spend per day" style="margin-top:8px"></svg><div class="mini" id="aiModels"></div></div>
@@ -272,4 +280,4 @@ textarea{min-height:64px}
 <div class="sheet" id="sheet"><button class="x" id="close" aria-label="Close">✕</button><div id="sbody"></div></div>
 <div class="idlewarn glass" id="idleWarn" hidden role="alertdialog" aria-live="assertive"><b>⏱ Locking in <span id="idleLeft">1:00</span></b><p>No clicks or typing for 14 minutes. Moving the mouse doesn't count.</p><button class="btn" id="stay">Stay signed in</button> <button class="btn ghost" id="lockNow2">🔒 Lock now</button></div>
 <div class="toast" id="toast"></div>
-<script src="console.js?v=9"></script></body></html>
+<script src="console.js?v=10"></script></body></html>
