@@ -216,7 +216,7 @@ textarea{min-height:64px}
  </div>
  <div class="g3" style="margin-top:14px">
   <div class="card"><div class="boxhead"><span class="ico"><svg><use href="#i-card"/></svg></span><h3>Money · last 7 days</h3></div><div class="boxbody"><div class="tiles" id="tMoney"></div><small class="muted" id="tMoneyNote" style="display:block;margin-top:8px"></small></div></div>
-  <div class="card prio bank"><div class="boxhead"><span class="ico"><svg><use href="#i-mail"/></svg></span><h3>Bank texts</h3><span class="cnt" id="bankTotal"></span></div><div class="boxbody"><div class="tiles three" id="tBank"></div><div id="bankReasons"></div></div></div>
+  <div class="card prio bank"><div class="boxhead"><span class="ico"><svg><use href="#i-mail"/></svg></span><h3>Bank texts</h3><span class="cnt" id="bankTotal"></span></div><div class="boxbody"><div class="tiles three" id="tBank"></div><div id="bankReasons"></div><div id="holdWhy" hidden style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><small class="muted" style="display:block;margin-bottom:4px">Why texts were held · last 7 days</small><div id="holdList"></div></div></div></div>
   <div class="card list" id="peopleCard"><div class="pad" style="display:flex;align-items:center;gap:8px"><span class="ico"><svg><use href="#i-user"/></svg></span><h3 style="margin:0">People with open problems</h3><button class="btn ghost mini-btn" data-csv="people" style="margin-left:auto">⬇ CSV</button></div><div id="people"></div><div id="fixed" style="padding-top:8px;font-size:12.5px"></div></div>
  </div>
  <div class="card strip"><h3>Bank text steps</h3><div class="pipe" id="pipe"></div></div>
@@ -280,4 +280,4 @@ textarea{min-height:64px}
 <div class="sheet" id="sheet"><button class="x" id="close" aria-label="Close">✕</button><div id="sbody"></div></div>
 <div class="idlewarn glass" id="idleWarn" hidden role="alertdialog" aria-live="assertive"><b>⏱ Locking in <span id="idleLeft">1:00</span></b><p>No clicks or typing for 14 minutes. Moving the mouse doesn't count.</p><button class="btn" id="stay">Stay signed in</button> <button class="btn ghost" id="lockNow2">🔒 Lock now</button></div>
 <div class="toast" id="toast"></div>
-<script src="console.js?v=10"></script></body></html>
+<script src="console.js?v=11"></script></body></html>

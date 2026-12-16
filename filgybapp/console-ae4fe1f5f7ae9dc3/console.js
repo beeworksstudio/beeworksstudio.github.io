@@ -326,7 +326,38 @@ function countUp(root) {
 const anonId = e => { let h = 2166136261; for (const c of String(e)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return '#' + (h >>> 0).toString(16).slice(0, 4); };
 const ONE = ['', 'One', 'Two', 'Three', 'Four', 'Five'];
 let extrasAt = 0;
+// Why bank texts were held, by reason code (counts only). Codes come from our own fixed list; shown with textContent.
+const HOLD_LABELS = {
+  unknown_card: 'Card digits not linked to an account', no_account_match: 'No account matches the card or bank', several_accounts: 'More than one account matches',
+  currency_mismatch: 'Currency differs from the account', date: 'Date unclear or too old', amount: 'Amount unclear', fee: 'Fee details unclear',
+  statement: 'Card statement (always asks)', installment: 'Instalment plan (always asks)', declined: 'Declined payment', own_transfer: 'Transfer between own accounts',
+  top_up: 'Wallet top-up', bad_analysis: 'OpenAI answer not usable', storage: 'Phone storage locked or busy', ai_unsure: 'OpenAI unsure', other: 'Other app check', unknown: 'No reason given',
+  no_transaction: 'Not a transaction', pending: 'Pending payment', financing: 'Financing', unsure_other: 'Unsure, all fields found',
+  old_ai_unsure: 'OpenAI unsure (older app)', old_account: 'Account not matched (older app)', old_date: 'Date unclear (older app)', old_amount: 'Amount unclear (older app)', old_other: 'Other (older app)',
+};
+const FIELD_NAMES = { amount: 'amount', currency: 'currency', type: 'type', card: 'card digits', date: 'date', status: 'status', fee: 'fee' };
+function holdLabel(code) {
+  if (HOLD_LABELS[code]) return HOLD_LABELS[code];
+  if (code.startsWith('no_')) return 'OpenAI missing: ' + code.slice(3).split('_').map(f => FIELD_NAMES[f] || f).join(', ');
+  if (code.startsWith('ai_')) return 'OpenAI unsure: ' + (HOLD_LABELS[code.slice(3)] || code.slice(3)).toLowerCase();
+  return code.replace(/_/g, ' ');
+}
+async function loadHoldReasons() {
+  const r = await rpc('filgyb_console_hold_reasons', { p_hours: 168 }).catch(() => null);
+  const box = $('#holdWhy'), list = $('#holdList');
+  if (!r || !Array.isArray(r.reasons) || !r.reasons.length) { box.hidden = true; return; }
+  box.hidden = false; list.textContent = '';
+  for (const x of r.reasons.slice(0, 8)) {
+    const row = document.createElement('div'); row.className = 'reason';
+    const n = document.createElement('b'); n.className = 'warn'; n.textContent = String(Number(x.count) || 0);
+    const body = document.createElement('div'); body.textContent = holdLabel(String(x.reason || 'unknown'));
+    const sub = document.createElement('small'); const p = Number(x.people) || 0;
+    sub.textContent = (x.source === 'openai' ? 'OpenAI' : 'App check') + ' · ' + p + (p === 1 ? ' person' : ' people') + ' · last ' + ago(x.last);
+    body.append(sub); row.append(n, body); list.append(row);
+  }
+}
 async function loadTodayExtras(force) {
+  loadHoldReasons().catch(() => {});
   if (!force && Date.now() - extrasAt < 5 * 6e4) return; extrasAt = Date.now();
   const [h, s, tr, ext, costs] = await Promise.all([rpc('filgyb_console_health').catch(() => null), rpc('filgyb_console_stats', { p_days: 7 }).catch(() => null),
     rpc('filgyb_console_trends', { p_days: 7 }).catch(() => ({})), call('/functions/v1/filgyb-console', { body: { action: 'services' } }).catch(() => ({})), rpc('filgyb_console_costs').catch(() => [])]);
