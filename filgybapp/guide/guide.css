@@ -20,7 +20,7 @@
 /* Hub: topic cards */
 .g-cards-wrap{padding-top:96px}
 .g-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.g-card{position:relative;display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:center;border:1px solid var(--line);border-radius:26px;background:linear-gradient(140deg,#132033,var(--card2));padding:22px 26px 22px 18px;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
+.g-card{position:relative;display:grid;grid-template-columns:132px 1fr;gap:22px;align-items:center;border:1px solid var(--line);border-radius:26px;background:linear-gradient(140deg,#132033,var(--card2));padding-block:22px;padding-inline:18px 26px;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s}
 .g-card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tone) 22%,transparent),transparent);pointer-events:none}
 .g-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--tone) 55%,var(--line))}
 .g-card-shot{height:190px;display:grid;place-items:center}
@@ -56,8 +56,8 @@
 .g-lead{font-size:18px;color:#e6ebf3}
 .g-why{color:var(--muted);margin-top:6px}
 .g-steps{counter-reset:s;list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.g-steps li{counter-increment:s;position:relative;padding-left:42px;line-height:1.6;color:#d4dbe6}
-.g-steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;background:#6d4aff33;color:#c9bdff}
+.g-steps li{counter-increment:s;position:relative;padding-inline-start:42px;line-height:1.6;color:#d4dbe6}
+.g-steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:1px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;background:#6d4aff33;color:#c9bdff}
 .g-steps b{color:#fff}
 .g-tip{margin-top:18px;padding:14px 16px;border-radius:14px;background:#6fe0b414;border:1px solid #6fe0b433;color:#cdeee0;font-size:15px}
 .g-tip strong{color:var(--green)}
@@ -70,7 +70,7 @@
 .g-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .g-col{border-radius:18px;background:#ffffff08;border:1px solid #ffffff10;padding:18px}
 .g-col h3{font-size:17px;margin-bottom:10px}
-.g-col ul{margin:0;padding-left:18px;color:#d4dbe6;line-height:1.8;font-size:15px}
+.g-col ul{margin:0;padding-inline-start:18px;color:#d4dbe6;line-height:1.8;font-size:15px}
 .g-col p{margin-top:10px;font-size:13px;color:var(--muted);line-height:1.55}
 .g-col:nth-child(1) h3{color:var(--green)}.g-col:nth-child(2) h3{color:#8cc8ff}.g-col:nth-child(3) h3{color:#ff8fa3}
 .g-more{margin-top:18px;color:var(--muted)}
@@ -85,7 +85,7 @@
 .g-pager a{border:1px solid var(--line);border-radius:20px;padding:18px 22px;font-weight:650;font-size:18px;transition:border-color .3s,background .3s}
 .g-pager a:hover{border-color:#6d4aff88;background:#6d4aff14}
 .g-pager span{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.g-pager .next{text-align:right;grid-column:2}
+.g-pager .next{text-align:end;grid-column:2}
 
 @media (max-width:900px){
   .g-layout{grid-template-columns:1fr;gap:20px}
@@ -99,9 +99,13 @@
   .g-band{flex-direction:column;align-items:flex-start;padding:28px}
 }
 @media (max-width:520px){
-  .g-card{grid-template-columns:92px 1fr;gap:14px;padding:18px 18px 18px 12px}
+  .g-card{grid-template-columns:92px 1fr;gap:14px;padding-block:18px;padding-inline:12px 18px}
   .g-card-shot,.g-card-shot img{height:150px}
-  .g-pager{grid-template-columns:1fr}.g-pager .next{grid-column:1;text-align:left}
+  .g-pager{grid-template-columns:1fr}.g-pager .next{grid-column:1;text-align:start}
 }
 @media (prefers-reduced-motion:reduce){.g-card,.g-card-shot img{transition:none}}
 .g-topic.g-privacy,.g-topic.g-faq{grid-template-columns:1fr}
+
+[dir="rtl"] .g-card:hover .g-card-shot img{transform:rotate(3deg) scale(1.04)}
+[dir="rtl"] .g-hero h1,[dir="rtl"] .g-topic h2{letter-spacing:0}
+[dir="rtl"] .eyebrow{letter-spacing:.04em}
